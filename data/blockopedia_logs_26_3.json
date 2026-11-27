@@ -1,0 +1,5955 @@
+{
+  "dataset": {
+    "title": "BLOCKOPEDIA Minecraft Java Edition Logs & Stems Database",
+    "edition": "Java Edition",
+    "game_version": "26.3",
+    "release_name": "Wilderness Bound",
+    "release_date": "2026-09-15",
+    "data_pack_version": "121.0",
+    "generated_for": "BLOCKOPEDIA",
+    "generated_on": "2026-11-28",
+    "family_count": 12,
+    "revision": "2.0"
+  },
+  "global_block_properties": {
+    "hardness": 2.0,
+    "best_tool": "axe",
+    "axis_state": [
+      "x",
+      "y",
+      "z"
+    ],
+    "stripping": "Use an axe on a log or stem to obtain its matching stripped variant.",
+    "fuel": "Logs and stripped logs: 1.5 smelting operations; stems and stripped stems: not fuel.",
+    "charcoal": "One burnable log smelts into one charcoal; stems cannot be smelted into charcoal.",
+    "source": "https://minecraft.wiki/w/Logs",
+    "mechanical_use_notes": [
+      "Logs, stripped logs, wood, stripped wood, stems and hyphae can serve as the block directly beneath a Note Block to select the Bass instrument.",
+      "Cocoa Beans can be placed on Jungle Log, Jungle Wood, Stripped Jungle Log and Stripped Jungle Wood; this is specific to the Jungle family.",
+      "Axe stripping is a block interaction, not a crafting recipe.",
+      "Furnace fuel and charcoal smelting are processing uses and remain represented in each family's properties/direct_processing_outputs."
+    ]
+  },
+  "shared_recipes": [
+    {
+      "id": "matching_planks",
+      "output": "<matching_planks>",
+      "quantity": 4,
+      "ingredients": [
+        {
+          "id": "<matching_log_or_stem>",
+          "quantity": 1
+        }
+      ],
+      "pattern": "single input slot",
+      "direct_from_log": true
+    },
+    {
+      "id": "matching_wood_or_hyphae",
+      "output": "<matching_wood_or_hyphae>",
+      "quantity": 3,
+      "ingredients": [
+        {
+          "id": "<matching_log_or_stem>",
+          "quantity": 4
+        }
+      ],
+      "pattern": "2x2 matching blocks",
+      "direct_from_log": true
+    },
+    {
+      "id": "stripped_wood_or_hyphae",
+      "output": "<matching_stripped_wood_or_hyphae>",
+      "quantity": 3,
+      "ingredients": [
+        {
+          "id": "<matching_stripped_log_or_stem>",
+          "quantity": 4
+        }
+      ],
+      "pattern": "2x2 matching stripped blocks",
+      "direct_from_log": false
+    },
+    {
+      "id": "stripped_log_to_planks",
+      "output": "<matching_planks>",
+      "quantity": 4,
+      "ingredients": [
+        {
+          "id": "<matching_stripped_log_or_stem>",
+          "quantity": 1
+        }
+      ],
+      "pattern": "single input slot",
+      "direct_from_log": false,
+      "requires_prior_stripping": true
+    },
+    {
+      "id": "campfire",
+      "output": "minecraft:campfire",
+      "quantity": 1,
+      "ingredients": [
+        {
+          "id": "minecraft:stick",
+          "quantity": 3
+        },
+        {
+          "id": "minecraft:coal_or_charcoal",
+          "quantity": 1
+        },
+        {
+          "id": "<any_log_or_stem>",
+          "quantity": 3
+        }
+      ],
+      "pattern": "Crafting table: stick in top-centre, sticks in middle-left and middle-right, coal/charcoal in centre, and 3 logs/stems across the bottom row",
+      "direct_from_log": true,
+      "accepted_input_variants": [
+        "matching base log/stem",
+        "matching stripped log/stem"
+      ]
+    },
+    {
+      "id": "soul_campfire",
+      "output": "minecraft:soul_campfire",
+      "quantity": 1,
+      "ingredients": [
+        {
+          "id": "minecraft:stick",
+          "quantity": 3
+        },
+        {
+          "id": "minecraft:soul_sand_or_soul_soil",
+          "quantity": 1
+        },
+        {
+          "id": "<any_log_or_stem>",
+          "quantity": 3
+        }
+      ],
+      "pattern": "Crafting table: stick in top-centre, sticks in middle-left and middle-right, soul sand/soil in centre, and 3 logs/stems across the bottom row",
+      "direct_from_log": true,
+      "accepted_input_variants": [
+        "matching base log/stem",
+        "matching stripped log/stem"
+      ]
+    },
+    {
+      "id": "smoker",
+      "output": "minecraft:smoker",
+      "quantity": 1,
+      "ingredients": [
+        {
+          "id": "minecraft:furnace",
+          "quantity": 1
+        },
+        {
+          "id": "<any_log_or_stem>",
+          "quantity": 4
+        }
+      ],
+      "pattern": "furnace centre, four logs/stems around it",
+      "direct_from_log": true,
+      "accepted_input_variants": [
+        "matching base log/stem",
+        "matching stripped log/stem"
+      ]
+    },
+    {
+      "id": "hanging_sign",
+      "output": "<matching_hanging_sign>",
+      "quantity": 6,
+      "ingredients": [
+        {
+          "id": "minecraft:iron_chain",
+          "quantity": 2
+        },
+        {
+          "id": "<matching_stripped_log_or_stem>",
+          "quantity": 6
+        }
+      ],
+      "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+      "direct_from_log": false,
+      "accepted_input_variants": [
+        "matching stripped log/stem only"
+      ]
+    },
+    {
+      "id": "shelf",
+      "output": "<matching_shelf>",
+      "quantity": 6,
+      "ingredients": [
+        {
+          "id": "<matching_stripped_log_or_stem>",
+          "quantity": 6
+        }
+      ],
+      "pattern": "six matching stripped logs/stems fill top and bottom rows",
+      "direct_from_log": false,
+      "accepted_input_variants": [
+        "matching stripped log/stem only"
+      ]
+    },
+    {
+      "id": "charcoal",
+      "output": "minecraft:charcoal",
+      "quantity": 1,
+      "ingredients": [
+        {
+          "id": "<burnable_log>",
+          "quantity": 1
+        },
+        {
+          "id": "<any_fuel>",
+          "quantity": 1
+        }
+      ],
+      "method": "smelting",
+      "experience": 0.15,
+      "direct_from_log": true,
+      "excluded": [
+        "crimson_stem",
+        "warped_stem",
+        "stripped_crimson_stem",
+        "stripped_warped_stem"
+      ]
+    },
+    {
+      "id": "creaking_heart",
+      "output": "minecraft:creaking_heart",
+      "quantity": 1,
+      "ingredients": [
+        {
+          "id": "minecraft:pale_oak_log",
+          "quantity": 2
+        },
+        {
+          "id": "minecraft:resin_block",
+          "quantity": 1
+        }
+      ],
+      "pattern": "special Pale Oak recipe",
+      "direct_from_log": true,
+      "exclusive_family": "pale_oak"
+    }
+  ],
+  "families": [
+    {
+      "family_id": "oak",
+      "name": "Oak",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "plains",
+          "forest",
+          "flower_forest",
+          "swamp"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "plains_village",
+          "swamp_hut",
+          "mineshaft",
+          "shipwreck_java_only",
+          "trial_chambers",
+          "abandoned_camp_forest_or_flower_forest"
+        ]
+      },
+      "appearance": {
+        "description": "Medium warm-brown bark; tan-brown end grain.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/oak_log.png",
+          "end": "assets/minecraft/textures/block/oak_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_oak_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_oak_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:oak_log",
+          "display_name": "Oak Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:oak_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_oak_log",
+          "display_name": "Stripped Oak Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:oak_wood",
+          "display_name": "Oak Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_oak_wood",
+          "display_name": "Stripped Oak Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:oak_planks",
+          "display_name": "Oak Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:oak_log",
+          "output": "minecraft:stripped_oak_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:oak_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:oak_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_oak_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_oak_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:oak_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_oak_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:oak_stairs",
+          "minecraft:oak_slab",
+          "minecraft:oak_fence",
+          "minecraft:oak_fence_gate",
+          "minecraft:oak_door",
+          "minecraft:oak_trapdoor",
+          "minecraft:oak_pressure_plate",
+          "minecraft:oak_button",
+          "minecraft:oak_sign",
+          "minecraft:oak_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:oak_boat",
+          "minecraft:oak_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "oak_planks_from_log",
+          "output": "minecraft:oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:oak_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:oak_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "oak_planks_from_stripped_log",
+          "output": "minecraft:oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_oak_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_oak_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "oak_wood_from_log",
+          "output": "minecraft:oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:oak_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:oak_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "oak_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_oak_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_oak_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "oak_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:oak_log",
+                "minecraft:stripped_oak_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:oak_log",
+            "minecraft:stripped_oak_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "oak_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:oak_log",
+                "minecraft:stripped_oak_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:oak_log",
+            "minecraft:stripped_oak_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "oak_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:oak_log",
+                "minecraft:stripped_oak_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:oak_log",
+            "minecraft:stripped_oak_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "oak_hanging_sign",
+          "output": "minecraft:oak_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_oak_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_oak_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "oak_shelf",
+          "output": "minecraft:oak_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_oak_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_oak_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "oak_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:oak_log",
+            "minecraft:stripped_oak_log",
+            "minecraft:oak_wood",
+            "minecraft:stripped_oak_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "spruce",
+      "name": "Spruce",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "taiga",
+          "snowy_taiga",
+          "old_growth_pine_taiga",
+          "old_growth_spruce_taiga",
+          "grove"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "taiga_village",
+          "snowy_village",
+          "shipwreck_java_only"
+        ]
+      },
+      "appearance": {
+        "description": "Dark brown bark and dark end grain.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/spruce_log.png",
+          "end": "assets/minecraft/textures/block/spruce_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_spruce_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_spruce_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:spruce_log",
+          "display_name": "Spruce Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:spruce_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_spruce_log",
+          "display_name": "Stripped Spruce Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:spruce_wood",
+          "display_name": "Spruce Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_spruce_wood",
+          "display_name": "Stripped Spruce Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:spruce_planks",
+          "display_name": "Spruce Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:spruce_log",
+          "output": "minecraft:stripped_spruce_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:spruce_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:spruce_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:spruce_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:spruce_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_spruce_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_spruce_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:spruce_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_spruce_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:spruce_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_spruce_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:spruce_stairs",
+          "minecraft:spruce_slab",
+          "minecraft:spruce_fence",
+          "minecraft:spruce_fence_gate",
+          "minecraft:spruce_door",
+          "minecraft:spruce_trapdoor",
+          "minecraft:spruce_pressure_plate",
+          "minecraft:spruce_button",
+          "minecraft:spruce_sign",
+          "minecraft:spruce_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:spruce_boat",
+          "minecraft:spruce_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "spruce_planks_from_log",
+          "output": "minecraft:spruce_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:spruce_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:spruce_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "spruce_planks_from_stripped_log",
+          "output": "minecraft:spruce_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_spruce_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_spruce_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "spruce_wood_from_log",
+          "output": "minecraft:spruce_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:spruce_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:spruce_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "spruce_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_spruce_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_spruce_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_spruce_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "spruce_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:spruce_log",
+                "minecraft:stripped_spruce_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:spruce_log",
+            "minecraft:stripped_spruce_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "spruce_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:spruce_log",
+                "minecraft:stripped_spruce_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:spruce_log",
+            "minecraft:stripped_spruce_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "spruce_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:spruce_log",
+                "minecraft:stripped_spruce_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:spruce_log",
+            "minecraft:stripped_spruce_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "spruce_hanging_sign",
+          "output": "minecraft:spruce_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_spruce_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_spruce_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "spruce_shelf",
+          "output": "minecraft:spruce_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_spruce_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_spruce_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "spruce_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:spruce_log",
+            "minecraft:stripped_spruce_log",
+            "minecraft:spruce_wood",
+            "minecraft:stripped_spruce_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "birch",
+      "name": "Birch",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "birch_forest",
+          "old_growth_birch_forest",
+          "forest",
+          "flower_forest"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "abandoned_camp_birch_forest_flower_forest_or_forest"
+        ]
+      },
+      "appearance": {
+        "description": "Pale cream-white bark with dark patches; light end grain.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/birch_log.png",
+          "end": "assets/minecraft/textures/block/birch_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_birch_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_birch_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:birch_log",
+          "display_name": "Birch Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:birch_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_birch_log",
+          "display_name": "Stripped Birch Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:birch_wood",
+          "display_name": "Birch Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_birch_wood",
+          "display_name": "Stripped Birch Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:birch_planks",
+          "display_name": "Birch Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:birch_log",
+          "output": "minecraft:stripped_birch_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:birch_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:birch_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:birch_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:birch_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_birch_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_birch_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:birch_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_birch_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:birch_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_birch_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:birch_stairs",
+          "minecraft:birch_slab",
+          "minecraft:birch_fence",
+          "minecraft:birch_fence_gate",
+          "minecraft:birch_door",
+          "minecraft:birch_trapdoor",
+          "minecraft:birch_pressure_plate",
+          "minecraft:birch_button",
+          "minecraft:birch_sign",
+          "minecraft:birch_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:birch_boat",
+          "minecraft:birch_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "birch_planks_from_log",
+          "output": "minecraft:birch_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:birch_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:birch_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "birch_planks_from_stripped_log",
+          "output": "minecraft:birch_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_birch_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_birch_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "birch_wood_from_log",
+          "output": "minecraft:birch_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:birch_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:birch_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "birch_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_birch_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_birch_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_birch_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "birch_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:birch_log",
+                "minecraft:stripped_birch_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:birch_log",
+            "minecraft:stripped_birch_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "birch_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:birch_log",
+                "minecraft:stripped_birch_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:birch_log",
+            "minecraft:stripped_birch_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "birch_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:birch_log",
+                "minecraft:stripped_birch_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:birch_log",
+            "minecraft:stripped_birch_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "birch_hanging_sign",
+          "output": "minecraft:birch_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_birch_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_birch_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "birch_shelf",
+          "output": "minecraft:birch_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_birch_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_birch_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "birch_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:birch_log",
+            "minecraft:stripped_birch_log",
+            "minecraft:birch_wood",
+            "minecraft:stripped_birch_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "jungle",
+      "name": "Jungle",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "jungle",
+          "sparse_jungle",
+          "bamboo_jungle"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "shipwreck_java_only",
+          "abandoned_camp_bamboo_jungle_or_sparse_jungle"
+        ]
+      },
+      "appearance": {
+        "description": "Mottled brown bark and warm brown end grain; cocoa can grow on its sides.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/jungle_log.png",
+          "end": "assets/minecraft/textures/block/jungle_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_jungle_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_jungle_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:jungle_log",
+          "display_name": "Jungle Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:jungle_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_jungle_log",
+          "display_name": "Stripped Jungle Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:jungle_wood",
+          "display_name": "Jungle Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_jungle_wood",
+          "display_name": "Stripped Jungle Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:jungle_planks",
+          "display_name": "Jungle Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:jungle_log",
+          "output": "minecraft:stripped_jungle_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:jungle_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:jungle_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:jungle_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:jungle_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_jungle_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_jungle_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:jungle_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_jungle_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:jungle_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_jungle_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:jungle_stairs",
+          "minecraft:jungle_slab",
+          "minecraft:jungle_fence",
+          "minecraft:jungle_fence_gate",
+          "minecraft:jungle_door",
+          "minecraft:jungle_trapdoor",
+          "minecraft:jungle_pressure_plate",
+          "minecraft:jungle_button",
+          "minecraft:jungle_sign",
+          "minecraft:jungle_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:jungle_boat",
+          "minecraft:jungle_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "jungle_planks_from_log",
+          "output": "minecraft:jungle_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:jungle_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:jungle_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "jungle_planks_from_stripped_log",
+          "output": "minecraft:jungle_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_jungle_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_jungle_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "jungle_wood_from_log",
+          "output": "minecraft:jungle_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:jungle_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:jungle_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "jungle_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_jungle_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_jungle_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_jungle_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "jungle_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:jungle_log",
+                "minecraft:stripped_jungle_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:jungle_log",
+            "minecraft:stripped_jungle_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "jungle_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:jungle_log",
+                "minecraft:stripped_jungle_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:jungle_log",
+            "minecraft:stripped_jungle_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "jungle_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:jungle_log",
+                "minecraft:stripped_jungle_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:jungle_log",
+            "minecraft:stripped_jungle_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "jungle_hanging_sign",
+          "output": "minecraft:jungle_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_jungle_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_jungle_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "jungle_shelf",
+          "output": "minecraft:jungle_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_jungle_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_jungle_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "jungle_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:jungle_log",
+            "minecraft:stripped_jungle_log",
+            "minecraft:jungle_wood",
+            "minecraft:stripped_jungle_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        },
+        {
+          "id": "jungle_cocoa_pod_support",
+          "type": "plant_support",
+          "interaction": "Place Cocoa Beans on a side face of the block with sufficient adjacent air space.",
+          "input_block_ids": [
+            "minecraft:jungle_log",
+            "minecraft:jungle_wood",
+            "minecraft:stripped_jungle_log",
+            "minecraft:stripped_jungle_wood"
+          ],
+          "result": "A Cocoa Pod is placed and can grow through its three growth stages.",
+          "crafting_recipe": false,
+          "growth_notes": "Cocoa pods can be bone-mealed; removing the supporting jungle-family block causes the pod to break.",
+          "source_ids": [
+            "wiki_cocoa"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "acacia",
+      "name": "Acacia",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "savanna",
+          "savanna_plateau",
+          "windswept_savanna"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "savanna_village",
+          "abandoned_camp_savanna"
+        ]
+      },
+      "appearance": {
+        "description": "Grey-brown irregular bark with orange-brown end grain.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/acacia_log.png",
+          "end": "assets/minecraft/textures/block/acacia_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_acacia_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_acacia_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:acacia_log",
+          "display_name": "Acacia Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:acacia_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_acacia_log",
+          "display_name": "Stripped Acacia Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:acacia_wood",
+          "display_name": "Acacia Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_acacia_wood",
+          "display_name": "Stripped Acacia Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:acacia_planks",
+          "display_name": "Acacia Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:acacia_log",
+          "output": "minecraft:stripped_acacia_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:acacia_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:acacia_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:acacia_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:acacia_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_acacia_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_acacia_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:acacia_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_acacia_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:acacia_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_acacia_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:acacia_stairs",
+          "minecraft:acacia_slab",
+          "minecraft:acacia_fence",
+          "minecraft:acacia_fence_gate",
+          "minecraft:acacia_door",
+          "minecraft:acacia_trapdoor",
+          "minecraft:acacia_pressure_plate",
+          "minecraft:acacia_button",
+          "minecraft:acacia_sign",
+          "minecraft:acacia_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:acacia_boat",
+          "minecraft:acacia_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "acacia_planks_from_log",
+          "output": "minecraft:acacia_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:acacia_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:acacia_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "acacia_planks_from_stripped_log",
+          "output": "minecraft:acacia_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_acacia_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_acacia_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "acacia_wood_from_log",
+          "output": "minecraft:acacia_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:acacia_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:acacia_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "acacia_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_acacia_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_acacia_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_acacia_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "acacia_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:acacia_log",
+                "minecraft:stripped_acacia_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:acacia_log",
+            "minecraft:stripped_acacia_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "acacia_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:acacia_log",
+                "minecraft:stripped_acacia_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:acacia_log",
+            "minecraft:stripped_acacia_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "acacia_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:acacia_log",
+                "minecraft:stripped_acacia_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:acacia_log",
+            "minecraft:stripped_acacia_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "acacia_hanging_sign",
+          "output": "minecraft:acacia_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_acacia_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_acacia_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "acacia_shelf",
+          "output": "minecraft:acacia_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_acacia_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_acacia_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "acacia_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:acacia_log",
+            "minecraft:stripped_acacia_log",
+            "minecraft:acacia_wood",
+            "minecraft:stripped_acacia_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "dark_oak",
+      "name": "Dark Oak",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "dark_forest"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "pillager_outpost",
+          "badlands_mineshaft",
+          "woodland_mansion",
+          "ancient_city",
+          "shipwreck_java_only"
+        ]
+      },
+      "appearance": {
+        "description": "Very dark brown bark and end grain.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/dark_oak_log.png",
+          "end": "assets/minecraft/textures/block/dark_oak_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_dark_oak_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_dark_oak_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:dark_oak_log",
+          "display_name": "Dark Oak Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:dark_oak_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_dark_oak_log",
+          "display_name": "Stripped Dark Oak Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:dark_oak_wood",
+          "display_name": "Dark Oak Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_dark_oak_wood",
+          "display_name": "Stripped Dark Oak Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:dark_oak_planks",
+          "display_name": "Dark Oak Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:dark_oak_log",
+          "output": "minecraft:stripped_dark_oak_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:dark_oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:dark_oak_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:dark_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:dark_oak_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_dark_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_dark_oak_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:dark_oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_dark_oak_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:dark_oak_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_dark_oak_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:dark_oak_stairs",
+          "minecraft:dark_oak_slab",
+          "minecraft:dark_oak_fence",
+          "minecraft:dark_oak_fence_gate",
+          "minecraft:dark_oak_door",
+          "minecraft:dark_oak_trapdoor",
+          "minecraft:dark_oak_pressure_plate",
+          "minecraft:dark_oak_button",
+          "minecraft:dark_oak_sign",
+          "minecraft:dark_oak_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:dark_oak_boat",
+          "minecraft:dark_oak_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "dark_oak_planks_from_log",
+          "output": "minecraft:dark_oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:dark_oak_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:dark_oak_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "dark_oak_planks_from_stripped_log",
+          "output": "minecraft:dark_oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_dark_oak_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_dark_oak_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "dark_oak_wood_from_log",
+          "output": "minecraft:dark_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:dark_oak_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:dark_oak_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "dark_oak_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_dark_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_dark_oak_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_dark_oak_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "dark_oak_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:dark_oak_log",
+                "minecraft:stripped_dark_oak_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:dark_oak_log",
+            "minecraft:stripped_dark_oak_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "dark_oak_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:dark_oak_log",
+                "minecraft:stripped_dark_oak_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:dark_oak_log",
+            "minecraft:stripped_dark_oak_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "dark_oak_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:dark_oak_log",
+                "minecraft:stripped_dark_oak_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:dark_oak_log",
+            "minecraft:stripped_dark_oak_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "dark_oak_hanging_sign",
+          "output": "minecraft:dark_oak_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_dark_oak_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_dark_oak_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "dark_oak_shelf",
+          "output": "minecraft:dark_oak_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_dark_oak_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_dark_oak_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "dark_oak_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:dark_oak_log",
+            "minecraft:stripped_dark_oak_log",
+            "minecraft:dark_oak_wood",
+            "minecraft:stripped_dark_oak_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "mangrove",
+      "name": "Mangrove",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "mangrove_swamp"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "trial_chambers"
+        ]
+      },
+      "appearance": {
+        "description": "Deep reddish-brown bark and end grain; roots are separate blocks.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/mangrove_log.png",
+          "end": "assets/minecraft/textures/block/mangrove_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_mangrove_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_mangrove_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:mangrove_log",
+          "display_name": "Mangrove Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:mangrove_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_mangrove_log",
+          "display_name": "Stripped Mangrove Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:mangrove_wood",
+          "display_name": "Mangrove Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_mangrove_wood",
+          "display_name": "Stripped Mangrove Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:mangrove_planks",
+          "display_name": "Mangrove Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:mangrove_log",
+          "output": "minecraft:stripped_mangrove_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:mangrove_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:mangrove_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:mangrove_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:mangrove_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_mangrove_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_mangrove_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:mangrove_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_mangrove_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:mangrove_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_mangrove_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:mangrove_stairs",
+          "minecraft:mangrove_slab",
+          "minecraft:mangrove_fence",
+          "minecraft:mangrove_fence_gate",
+          "minecraft:mangrove_door",
+          "minecraft:mangrove_trapdoor",
+          "minecraft:mangrove_pressure_plate",
+          "minecraft:mangrove_button",
+          "minecraft:mangrove_sign",
+          "minecraft:mangrove_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:mangrove_boat",
+          "minecraft:mangrove_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "mangrove_planks_from_log",
+          "output": "minecraft:mangrove_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:mangrove_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:mangrove_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "mangrove_planks_from_stripped_log",
+          "output": "minecraft:mangrove_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_mangrove_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_mangrove_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "mangrove_wood_from_log",
+          "output": "minecraft:mangrove_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:mangrove_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:mangrove_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "mangrove_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_mangrove_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_mangrove_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_mangrove_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "mangrove_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:mangrove_log",
+                "minecraft:stripped_mangrove_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:mangrove_log",
+            "minecraft:stripped_mangrove_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "mangrove_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:mangrove_log",
+                "minecraft:stripped_mangrove_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:mangrove_log",
+            "minecraft:stripped_mangrove_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "mangrove_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:mangrove_log",
+                "minecraft:stripped_mangrove_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:mangrove_log",
+            "minecraft:stripped_mangrove_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "mangrove_hanging_sign",
+          "output": "minecraft:mangrove_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_mangrove_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_mangrove_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "mangrove_shelf",
+          "output": "minecraft:mangrove_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_mangrove_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_mangrove_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "mangrove_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:mangrove_log",
+            "minecraft:stripped_mangrove_log",
+            "minecraft:mangrove_wood",
+            "minecraft:stripped_mangrove_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "cherry",
+      "name": "Cherry",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "cherry_grove"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "abandoned_camp_cherry_grove"
+        ]
+      },
+      "appearance": {
+        "description": "Warm pinkish-brown bark with pale pink-brown end grain.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/cherry_log.png",
+          "end": "assets/minecraft/textures/block/cherry_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_cherry_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_cherry_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:cherry_log",
+          "display_name": "Cherry Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:cherry_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_cherry_log",
+          "display_name": "Stripped Cherry Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:cherry_wood",
+          "display_name": "Cherry Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_cherry_wood",
+          "display_name": "Stripped Cherry Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:cherry_planks",
+          "display_name": "Cherry Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:cherry_log",
+          "output": "minecraft:stripped_cherry_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:cherry_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:cherry_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:cherry_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:cherry_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_cherry_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_cherry_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:cherry_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_cherry_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:cherry_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_cherry_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:cherry_stairs",
+          "minecraft:cherry_slab",
+          "minecraft:cherry_fence",
+          "minecraft:cherry_fence_gate",
+          "minecraft:cherry_door",
+          "minecraft:cherry_trapdoor",
+          "minecraft:cherry_pressure_plate",
+          "minecraft:cherry_button",
+          "minecraft:cherry_sign",
+          "minecraft:cherry_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:cherry_boat",
+          "minecraft:cherry_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "cherry_planks_from_log",
+          "output": "minecraft:cherry_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:cherry_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:cherry_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "cherry_planks_from_stripped_log",
+          "output": "minecraft:cherry_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_cherry_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_cherry_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "cherry_wood_from_log",
+          "output": "minecraft:cherry_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:cherry_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:cherry_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "cherry_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_cherry_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_cherry_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_cherry_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "cherry_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:cherry_log",
+                "minecraft:stripped_cherry_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:cherry_log",
+            "minecraft:stripped_cherry_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "cherry_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:cherry_log",
+                "minecraft:stripped_cherry_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:cherry_log",
+            "minecraft:stripped_cherry_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "cherry_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:cherry_log",
+                "minecraft:stripped_cherry_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:cherry_log",
+            "minecraft:stripped_cherry_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "cherry_hanging_sign",
+          "output": "minecraft:cherry_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_cherry_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_cherry_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "cherry_shelf",
+          "output": "minecraft:cherry_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_cherry_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_cherry_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "cherry_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:cherry_log",
+            "minecraft:stripped_cherry_log",
+            "minecraft:cherry_wood",
+            "minecraft:stripped_cherry_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "pale_oak",
+      "name": "Pale Oak",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "pale_garden"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "abandoned_camp_pale_garden"
+        ]
+      },
+      "appearance": {
+        "description": "Pale grey-white bark and end grain; natural trees can contain a Creaking Heart.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/pale_oak_log.png",
+          "end": "assets/minecraft/textures/block/pale_oak_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_pale_oak_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_pale_oak_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:pale_oak_log",
+          "display_name": "Pale Oak Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:pale_oak_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_pale_oak_log",
+          "display_name": "Stripped Pale Oak Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:pale_oak_wood",
+          "display_name": "Pale Oak Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_pale_oak_wood",
+          "display_name": "Stripped Pale Oak Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:pale_oak_planks",
+          "display_name": "Pale Oak Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:pale_oak_log",
+          "output": "minecraft:stripped_pale_oak_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:pale_oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:pale_oak_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:pale_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:pale_oak_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_pale_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_pale_oak_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:pale_oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_pale_oak_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:pale_oak_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_pale_oak_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Pale Oak Log only"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:pale_oak_stairs",
+          "minecraft:pale_oak_slab",
+          "minecraft:pale_oak_fence",
+          "minecraft:pale_oak_fence_gate",
+          "minecraft:pale_oak_door",
+          "minecraft:pale_oak_trapdoor",
+          "minecraft:pale_oak_pressure_plate",
+          "minecraft:pale_oak_button",
+          "minecraft:pale_oak_sign",
+          "minecraft:pale_oak_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:pale_oak_boat",
+          "minecraft:pale_oak_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "pale_oak_planks_from_log",
+          "output": "minecraft:pale_oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:pale_oak_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:pale_oak_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "pale_oak_planks_from_stripped_log",
+          "output": "minecraft:pale_oak_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_pale_oak_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_pale_oak_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "pale_oak_wood_from_log",
+          "output": "minecraft:pale_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:pale_oak_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:pale_oak_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "pale_oak_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_pale_oak_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_pale_oak_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_pale_oak_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "pale_oak_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:pale_oak_log",
+                "minecraft:stripped_pale_oak_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:pale_oak_log",
+            "minecraft:stripped_pale_oak_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "pale_oak_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:pale_oak_log",
+                "minecraft:stripped_pale_oak_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:pale_oak_log",
+            "minecraft:stripped_pale_oak_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "pale_oak_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:pale_oak_log",
+                "minecraft:stripped_pale_oak_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:pale_oak_log",
+            "minecraft:stripped_pale_oak_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "pale_oak_hanging_sign",
+          "output": "minecraft:pale_oak_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_pale_oak_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_pale_oak_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "pale_oak_shelf",
+          "output": "minecraft:pale_oak_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_pale_oak_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_pale_oak_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        },
+        {
+          "id": "pale_oak_creaking_heart",
+          "output": "minecraft:creaking_heart",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:pale_oak_log",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:resin_block",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:pale_oak_log"
+          ],
+          "pattern": "special Pale Oak recipe",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_creaking_heart"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "pale_oak_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:pale_oak_log",
+            "minecraft:stripped_pale_oak_log",
+            "minecraft:pale_oak_wood",
+            "minecraft:stripped_pale_oak_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "poplar",
+      "name": "Poplar",
+      "category": "overworld_log",
+      "dimension": "overworld",
+      "natural_generation": {
+        "biomes": [
+          "dappled_forest"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "tree",
+        "additional_structure_generation": [
+          "abandoned_camp_dappled_forest"
+        ]
+      },
+      "appearance": {
+        "description": "Desaturated pale-brown bark; trees have red, orange or yellow leaf variants.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/poplar_log.png",
+          "end": "assets/minecraft/textures/block/poplar_log_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_poplar_log.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_poplar_log_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:poplar_log",
+          "display_name": "Poplar Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:poplar_logs",
+            "minecraft:mineable/axe",
+            "minecraft:logs_that_burn",
+            "minecraft:overworld_natural_logs"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_poplar_log",
+          "display_name": "Stripped Poplar Log",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:poplar_wood",
+          "display_name": "Poplar Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_poplar_wood",
+          "display_name": "Stripped Poplar Wood",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:poplar_planks",
+          "display_name": "Poplar Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": true,
+        "furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        },
+        "charcoal_smelting": {
+          "available": true,
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "experience": 0.15
+        },
+        "stripped_furnace_fuel": {
+          "usable": true,
+          "smelts_items": 1.5
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:poplar_log",
+          "output": "minecraft:stripped_poplar_log",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:poplar_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:poplar_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:poplar_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:poplar_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_poplar_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_poplar_log",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:poplar_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_poplar_log",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:poplar_log",
+          "experience": 0.15,
+          "available": true
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_poplar_log",
+          "experience": 0.15,
+          "available": true,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:poplar_stairs",
+          "minecraft:poplar_slab",
+          "minecraft:poplar_fence",
+          "minecraft:poplar_fence_gate",
+          "minecraft:poplar_door",
+          "minecraft:poplar_trapdoor",
+          "minecraft:poplar_pressure_plate",
+          "minecraft:poplar_button",
+          "minecraft:poplar_sign",
+          "minecraft:poplar_hanging_sign"
+        ],
+        "vehicles": [
+          "minecraft:poplar_boat",
+          "minecraft:poplar_chest_boat"
+        ]
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "poplar_planks_from_log",
+          "output": "minecraft:poplar_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:poplar_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:poplar_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "poplar_planks_from_stripped_log",
+          "output": "minecraft:poplar_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_poplar_log",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_poplar_log"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "poplar_wood_from_log",
+          "output": "minecraft:poplar_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:poplar_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:poplar_log"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "poplar_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_poplar_wood",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_poplar_log",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_poplar_log"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "poplar_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:poplar_log",
+                "minecraft:stripped_poplar_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:poplar_log",
+            "minecraft:stripped_poplar_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "poplar_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:poplar_log",
+                "minecraft:stripped_poplar_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:poplar_log",
+            "minecraft:stripped_poplar_log"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "poplar_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:poplar_log",
+                "minecraft:stripped_poplar_log"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:poplar_log",
+            "minecraft:stripped_poplar_log"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "poplar_hanging_sign",
+          "output": "minecraft:poplar_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_poplar_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_poplar_log"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "poplar_shelf",
+          "output": "minecraft:poplar_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_poplar_log",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_poplar_log"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "poplar_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:poplar_log",
+            "minecraft:stripped_poplar_log",
+            "minecraft:poplar_wood",
+            "minecraft:stripped_poplar_wood"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "crimson",
+      "name": "Crimson",
+      "category": "nether_stem",
+      "dimension": "nether",
+      "natural_generation": {
+        "biomes": [
+          "crimson_forest"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "huge_fungus",
+        "additional_structure_generation": []
+      },
+      "appearance": {
+        "description": "Deep crimson/magenta patterned fungal stem.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/crimson_stem.png",
+          "end": "assets/minecraft/textures/block/crimson_stem_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_crimson_stem.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_crimson_stem_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:crimson_stem",
+          "display_name": "Crimson Stem",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:crimson_stems",
+            "minecraft:mineable/axe",
+            "minecraft:non_flammable_wood"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_crimson_stem",
+          "display_name": "Stripped Crimson Stem",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:crimson_hyphae",
+          "display_name": "Crimson Hyphae",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_crimson_hyphae",
+          "display_name": "Stripped Crimson Hyphae",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:crimson_planks",
+          "display_name": "Crimson Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": false,
+        "furnace_fuel": {
+          "usable": false,
+          "smelts_items": 0
+        },
+        "charcoal_smelting": {
+          "available": false,
+          "output": null,
+          "quantity": 0,
+          "experience": 0
+        },
+        "stripped_furnace_fuel": {
+          "usable": false,
+          "smelts_items": 0
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:crimson_stem",
+          "output": "minecraft:stripped_crimson_stem",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:crimson_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:crimson_stem",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:crimson_hyphae",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:crimson_stem",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_crimson_hyphae",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_crimson_stem",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:crimson_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_crimson_stem",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:crimson_stem",
+          "experience": 0.15,
+          "available": false
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_crimson_stem",
+          "experience": 0,
+          "available": false,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:crimson_stairs",
+          "minecraft:crimson_slab",
+          "minecraft:crimson_fence",
+          "minecraft:crimson_fence_gate",
+          "minecraft:crimson_door",
+          "minecraft:crimson_trapdoor",
+          "minecraft:crimson_pressure_plate",
+          "minecraft:crimson_button",
+          "minecraft:crimson_sign",
+          "minecraft:crimson_hanging_sign"
+        ],
+        "vehicles": []
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "crimson_planks_from_log",
+          "output": "minecraft:crimson_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:crimson_stem",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:crimson_stem"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "crimson_planks_from_stripped_log",
+          "output": "minecraft:crimson_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_crimson_stem",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_crimson_stem"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "crimson_wood_from_log",
+          "output": "minecraft:crimson_hyphae",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:crimson_stem",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:crimson_stem"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "crimson_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_crimson_hyphae",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_crimson_stem",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_crimson_stem"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "crimson_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:crimson_stem",
+                "minecraft:stripped_crimson_stem"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:crimson_stem",
+            "minecraft:stripped_crimson_stem"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "crimson_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:crimson_stem",
+                "minecraft:stripped_crimson_stem"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:crimson_stem",
+            "minecraft:stripped_crimson_stem"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "crimson_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:crimson_stem",
+                "minecraft:stripped_crimson_stem"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:crimson_stem",
+            "minecraft:stripped_crimson_stem"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "crimson_hanging_sign",
+          "output": "minecraft:crimson_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_crimson_stem",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_crimson_stem"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "crimson_shelf",
+          "output": "minecraft:crimson_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_crimson_stem",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_crimson_stem"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "crimson_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:crimson_stem",
+            "minecraft:stripped_crimson_stem",
+            "minecraft:crimson_hyphae",
+            "minecraft:stripped_crimson_hyphae"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "warped",
+      "name": "Warped",
+      "category": "nether_stem",
+      "dimension": "nether",
+      "natural_generation": {
+        "biomes": [
+          "warped_forest"
+        ],
+        "biome_scope_note": "Primary/common native habitats; not an exhaustive list of every configured-feature placement.",
+        "generation_context": "huge_fungus",
+        "additional_structure_generation": []
+      },
+      "appearance": {
+        "description": "Teal/cyan patterned fungal stem.",
+        "texture_assets": {
+          "side": "assets/minecraft/textures/block/warped_stem.png",
+          "end": "assets/minecraft/textures/block/warped_stem_top.png",
+          "stripped_side": "assets/minecraft/textures/block/stripped_warped_stem.png",
+          "stripped_end": "assets/minecraft/textures/block/stripped_warped_stem_top.png",
+          "wood_block": "matching side texture on all six faces",
+          "stripped_wood_block": "matching stripped side texture on all six faces"
+        }
+      },
+      "blocks": {
+        "base": {
+          "id": "minecraft:warped_stem",
+          "display_name": "Warped Stem",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "tags": [
+            "minecraft:logs",
+            "minecraft:warped_stems",
+            "minecraft:mineable/axe",
+            "minecraft:non_flammable_wood"
+          ]
+        },
+        "stripped": {
+          "id": "minecraft:stripped_warped_stem",
+          "display_name": "Stripped Warped Stem",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "obtained_by": "Use an axe on the matching unstripped block; this is a block interaction, not a crafting-grid recipe."
+        },
+        "wood_or_hyphae": {
+          "id": "minecraft:warped_hyphae",
+          "display_name": "Warped Hyphae",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "stripped_wood_or_hyphae": {
+          "id": "minecraft:stripped_warped_hyphae",
+          "display_name": "Stripped Warped Hyphae",
+          "states": {
+            "axis": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        "planks": {
+          "id": "minecraft:warped_planks",
+          "display_name": "Warped Planks"
+        }
+      },
+      "properties": {
+        "hardness": 2.0,
+        "best_tool": "axe",
+        "drops": "The block itself under ordinary survival mining; axe is fastest.",
+        "flammable": false,
+        "furnace_fuel": {
+          "usable": false,
+          "smelts_items": 0
+        },
+        "charcoal_smelting": {
+          "available": false,
+          "output": null,
+          "quantity": 0,
+          "experience": 0
+        },
+        "stripped_furnace_fuel": {
+          "usable": false,
+          "smelts_items": 0
+        }
+      },
+      "direct_transformations": [
+        {
+          "type": "axe_interaction",
+          "input": "minecraft:warped_stem",
+          "output": "minecraft:stripped_warped_stem",
+          "quantity": 1,
+          "crafting_grid": false
+        }
+      ],
+      "direct_crafting_outputs": [
+        {
+          "output": "minecraft:warped_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:warped_stem",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input"
+        },
+        {
+          "output": "minecraft:warped_hyphae",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:warped_stem",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching blocks"
+        },
+        {
+          "output": "minecraft:stripped_warped_hyphae",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_warped_stem",
+              "quantity": 4
+            }
+          ],
+          "pattern": "2x2 matching stripped blocks"
+        },
+        {
+          "output": "minecraft:warped_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_warped_stem",
+              "quantity": 1
+            }
+          ],
+          "pattern": "single input; matching stripped log/stem",
+          "requires_prior_stripping": true
+        }
+      ],
+      "direct_processing_outputs": [
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:warped_stem",
+          "experience": 0.15,
+          "available": false
+        },
+        {
+          "output": "minecraft:charcoal",
+          "quantity": 1,
+          "method": "smelting",
+          "input": "minecraft:stripped_warped_stem",
+          "experience": 0,
+          "available": false,
+          "requires_prior_stripping": true
+        }
+      ],
+      "shared_recipe_eligibility": {
+        "campfire": "Any matching-family base or stripped log/stem",
+        "soul_campfire": "Any matching-family base or stripped log/stem",
+        "smoker": "Any matching-family base or stripped log/stem",
+        "hanging_sign": "Matching-family stripped log/stem only",
+        "shelf": "Matching-family stripped log/stem only",
+        "creaking_heart": "Not eligible"
+      },
+      "downstream_from_planks": {
+        "note": "Not direct log recipes; matching planks are an intermediate ingredient.",
+        "wood_set_items": [
+          "minecraft:warped_stairs",
+          "minecraft:warped_slab",
+          "minecraft:warped_fence",
+          "minecraft:warped_fence_gate",
+          "minecraft:warped_door",
+          "minecraft:warped_trapdoor",
+          "minecraft:warped_pressure_plate",
+          "minecraft:warped_button",
+          "minecraft:warped_sign",
+          "minecraft:warped_hanging_sign"
+        ],
+        "vehicles": []
+      },
+      "sources": [
+        "https://minecraft.wiki/w/Logs",
+        "https://minecraft.wiki/w/Stripped_Log",
+        "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3"
+      ],
+      "direct_recipe_uses": [
+        {
+          "id": "warped_planks_from_log",
+          "output": "minecraft:warped_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:warped_stem",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:warped_stem"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "warped_planks_from_stripped_log",
+          "output": "minecraft:warped_planks",
+          "quantity": 4,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_warped_stem",
+              "quantity": 1
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_warped_stem"
+          ],
+          "pattern": "single input slot",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "warped_wood_from_log",
+          "output": "minecraft:warped_hyphae",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:warped_stem",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:warped_stem"
+          ],
+          "pattern": "2x2 matching blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": false,
+          "source_ids": [
+            "wiki_logs"
+          ]
+        },
+        {
+          "id": "warped_stripped_wood_from_stripped_log",
+          "output": "minecraft:stripped_warped_hyphae",
+          "quantity": 3,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_warped_stem",
+              "quantity": 4
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_warped_stem"
+          ],
+          "pattern": "2x2 matching stripped blocks",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "warped_campfire",
+          "output": "minecraft:campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:coal_or_charcoal",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:warped_stem",
+                "minecraft:stripped_warped_stem"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:warped_stem",
+            "minecraft:stripped_warped_stem"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; coal/charcoal in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "warped_soul_campfire",
+          "output": "minecraft:soul_campfire",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:stick",
+              "quantity": 3
+            },
+            {
+              "id": "minecraft:soul_sand_or_soul_soil",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 3,
+              "accepted_family_input_ids": [
+                "minecraft:warped_stem",
+                "minecraft:stripped_warped_stem"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:warped_stem",
+            "minecraft:stripped_warped_stem"
+          ],
+          "pattern": "stick at top-centre; sticks at middle-left and middle-right; soul sand/soil in centre; 3 matching-family logs/stems across bottom row",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "warped_smoker",
+          "output": "minecraft:smoker",
+          "quantity": 1,
+          "ingredients": [
+            {
+              "id": "minecraft:furnace",
+              "quantity": 1
+            },
+            {
+              "id": "#minecraft:logs",
+              "quantity": 4,
+              "accepted_family_input_ids": [
+                "minecraft:warped_stem",
+                "minecraft:stripped_warped_stem"
+              ]
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:warped_stem",
+            "minecraft:stripped_warped_stem"
+          ],
+          "pattern": "furnace in centre, 4 matching-family logs/stems around it",
+          "direct_from_log_or_stem": true,
+          "source_ids": [
+            "wiki_logs",
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "warped_hanging_sign",
+          "output": "minecraft:warped_hanging_sign",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:iron_chain",
+              "quantity": 2
+            },
+            {
+              "id": "minecraft:stripped_warped_stem",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_warped_stem"
+          ],
+          "pattern": "2 chains at top corners; six matching stripped logs/stems in middle and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs"
+          ]
+        },
+        {
+          "id": "warped_shelf",
+          "output": "minecraft:warped_shelf",
+          "quantity": 6,
+          "ingredients": [
+            {
+              "id": "minecraft:stripped_warped_stem",
+              "quantity": 6
+            }
+          ],
+          "method": "crafting",
+          "input_block_ids": [
+            "minecraft:stripped_warped_stem"
+          ],
+          "pattern": "six matching stripped logs/stems fill top and bottom rows",
+          "direct_from_log_or_stem": true,
+          "requires_prior_interaction": true,
+          "prior_interaction": "axe_stripping",
+          "source_ids": [
+            "wiki_stripped_logs",
+            "official_shelf"
+          ]
+        }
+      ],
+      "mechanical_uses": [
+        {
+          "id": "warped_note_block_bass_support",
+          "type": "note_block_instrument_support",
+          "interaction": "Place a Note Block directly above this block.",
+          "input_block_ids": [
+            "minecraft:warped_stem",
+            "minecraft:stripped_warped_stem",
+            "minecraft:warped_hyphae",
+            "minecraft:stripped_warped_hyphae"
+          ],
+          "result": "The Note Block plays the Bass instrument.",
+          "instrument": "bass",
+          "crafting_recipe": false,
+          "source_ids": [
+            "wiki_note_block"
+          ]
+        }
+      ]
+    }
+  ],
+  "source_registry": [
+    {
+      "id": "official_26_3",
+      "title": "Minecraft Java Edition 26.3 \u2014 official release notes",
+      "url": "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3",
+      "supports": [
+        "version and release date",
+        "Poplar wood set",
+        "Dappled Forest",
+        "Poplar tree variants"
+      ]
+    },
+    {
+      "id": "wiki_logs",
+      "title": "Minecraft Wiki \u2014 Logs",
+      "url": "https://minecraft.wiki/w/Logs",
+      "supports": [
+        "block IDs and tags",
+        "generation structures",
+        "crafting ingredients",
+        "fuel and charcoal",
+        "mining"
+      ]
+    },
+    {
+      "id": "wiki_stripped_logs",
+      "title": "Minecraft Wiki \u2014 Stripped Log",
+      "url": "https://minecraft.wiki/w/Stripped_Log",
+      "supports": [
+        "axe stripping",
+        "hanging signs",
+        "shelves",
+        "stripped-log uses"
+      ]
+    },
+    {
+      "id": "official_shelf",
+      "title": "Minecraft Java Edition 1.21.9 \u2014 official release notes",
+      "url": "https://www.minecraft.net/de-de/article/minecraft-java-edition-1-21-9",
+      "supports": [
+        "six matching stripped logs/stems produce six matching shelves"
+      ]
+    },
+    {
+      "id": "wiki_creaking_heart",
+      "title": "Minecraft Wiki \u2014 Creaking Heart",
+      "url": "https://minecraft.wiki/w/Creaking_Heart",
+      "supports": [
+        "2 Pale Oak Logs plus 1 Block of Resin recipe"
+      ]
+    },
+    {
+      "id": "wiki_note_block",
+      "title": "Minecraft Wiki \u2014 Note Block",
+      "url": "https://minecraft.wiki/w/Note_block",
+      "supports": [
+        "logs, stripped logs, wood, stripped wood, stems and hyphae as bass-instrument support blocks beneath note blocks"
+      ]
+    },
+    {
+      "id": "wiki_cocoa",
+      "title": "Minecraft Wiki \u2014 Cocoa Beans",
+      "url": "https://minecraft.wiki/w/Cocoa_beans",
+      "supports": [
+        "cocoa pods can be planted on jungle logs, jungle wood, stripped jungle logs and stripped jungle wood"
+      ]
+    }
+  ]
+}

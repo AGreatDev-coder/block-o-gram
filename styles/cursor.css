@@ -1,0 +1,232 @@
+/* ==========================================================================
+   BLOCKOPEDIA — Reusable Minecraft Custom Cursor System
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  html.mc-cursor-active,
+  html.mc-cursor-active *,
+  html.mc-cursor-active a,
+  html.mc-cursor-active button {
+    cursor: none !important;
+  }
+}
+
+.mc-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mc-cursor-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mc-cursor-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 120ms ease;
+}
+
+.mc-cursor-pointer.is-visible {
+  opacity: 1;
+}
+
+.mc-cursor-sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform, opacity, filter;
+  transition:
+    opacity 140ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Default: Enchanted Diamond Sword (hotspot at top-left tip) */
+.mc-cursor-sword {
+  width: 34px;
+  height: 34px;
+  transform: translate3d(-3px, -3px, 0) scale(1);
+  opacity: 1;
+  animation: mc-enchant-shimmer 2.4s ease-in-out infinite;
+}
+
+.mc-cursor-pointer.is-hover .mc-cursor-sword {
+  opacity: 0;
+  transform: translate3d(-3px, -3px, 0) scale(0.76) rotate(-10deg);
+}
+
+.mc-cursor-pointer.is-mining .mc-cursor-sword {
+  opacity: 0;
+  transform: translate3d(-3px, -3px, 0) scale(0.75);
+}
+
+/* Hover: Diamond Item (centered on pointer with subtle cyan glow & scale-up) */
+.mc-cursor-diamond {
+  width: 26px;
+  height: 30px;
+  transform: translate3d(-13px, -15px, 0) scale(0.72);
+  opacity: 0;
+  filter: drop-shadow(0 0 8px rgba(72, 240, 255, 0.72));
+}
+
+.mc-cursor-pointer.is-hover .mc-cursor-diamond {
+  opacity: 1;
+  transform: translate3d(-13px, -15px, 0) scale(1.12);
+}
+
+.mc-cursor-pointer.is-mining .mc-cursor-diamond {
+  opacity: 0;
+}
+
+@keyframes mc-enchant-shimmer {
+  0%,
+  100% {
+    filter:
+      drop-shadow(0 0 5px rgba(70, 224, 255, 0.65))
+      drop-shadow(0 0 11px rgba(82, 128, 255, 0.38))
+      brightness(1.02);
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 8px rgba(112, 245, 255, 0.92))
+      drop-shadow(0 0 15px rgba(105, 145, 255, 0.58))
+      brightness(1.14);
+  }
+}
+
+/* ==========================================================================
+   Instant Pickaxe Mining & Diamond Ore Breaking Burst
+   ========================================================================== */
+.mc-mine-burst {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 68px;
+  height: 68px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mc-mine-ore {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 36px;
+  margin-left: -13px;
+  margin-top: -15px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  animation: mc-ore-break 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mc-mine-pickaxe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 44px;
+  margin-left: -26px;
+  margin-top: -34px;
+  transform-origin: 20% 88%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 0 6px rgba(82, 236, 255, 0.55));
+  animation: mc-pickaxe-swing 240ms cubic-bezier(0.2, 0.85, 0.35, 1) forwards;
+}
+
+.mc-mine-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  margin-top: -19px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 252, 255, 0.85) 0%, rgba(72, 224, 255, 0.25) 48%, transparent 72%);
+  opacity: 0;
+  animation: mc-impact-flash 220ms ease-out forwards;
+}
+
+@keyframes mc-pickaxe-swing {
+  0% {
+    transform: rotate(-36deg) translate3d(-4px, -6px, 0) scale(0.95);
+    opacity: 1;
+  }
+  38% {
+    transform: rotate(28deg) translate3d(5px, 6px, 0) scale(1.06);
+    opacity: 1;
+  }
+  72% {
+    transform: rotate(12deg) translate3d(2px, 2px, 0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotate(-8deg) translate3d(0, 0, 0) scale(0.82);
+    opacity: 0;
+  }
+}
+
+@keyframes mc-ore-break {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.95;
+  }
+  35% {
+    transform: scale(1.05) translate3d(-1px, 1px, 0);
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+  65% {
+    transform: scale(1.08) translate3d(2px, -1px, 0);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+}
+
+@keyframes mc-impact-flash {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  36% {
+    transform: scale(1.1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-cursor-sword {
+    animation: none;
+  }
+
+  .mc-mine-ore,
+  .mc-mine-pickaxe,
+  .mc-mine-flash {
+    animation-duration: 140ms;
+  }
+}

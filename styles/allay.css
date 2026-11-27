@@ -1,0 +1,81 @@
+/* ==========================================================================
+   BLOCKOPEDIA — Interactive 3D Allay Hero Companion
+   Dedicated hero-side slot that never overlaps clickable or central content.
+   ========================================================================== */
+
+.allay-companion-slot {
+  position: absolute;
+  right: clamp(20px, 4.2vw, 68px);
+  top: 50%;
+  transform: translateY(-54%);
+  width: clamp(200px, 20vw, 290px);
+  height: clamp(220px, 24vw, 320px);
+  z-index: 14;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition:
+    transform 920ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 820ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    filter 920ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.allay-companion-slot:active {
+  cursor: grabbing;
+}
+
+.allay-companion-slot canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Smooth portal exit when entering the encyclopedia */
+.cinematic-slideshow.is-entering .allay-companion-slot {
+  transform: translateY(-54%) scale(1.18);
+  filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Keep central hero content above in case of narrow viewports */
+.blockopedia-hero {
+  pointer-events: none;
+}
+
+.blockopedia-center {
+  pointer-events: auto;
+}
+
+/* Tablet: position companion cleanly below top-right header buttons */
+@media (max-width: 1200px) {
+  .allay-companion-slot {
+    top: clamp(86px, 12vh, 112px);
+    right: clamp(12px, 3vw, 28px);
+    transform: none;
+    width: clamp(148px, 18vw, 200px);
+    height: clamp(160px, 20vw, 220px);
+  }
+
+  .cinematic-slideshow.is-entering .allay-companion-slot {
+    transform: scale(1.18);
+  }
+}
+
+/* Mobile: compact upper-right below header, hidden on very small screens to protect content */
+@media (max-width: 767px) {
+  .allay-companion-slot {
+    top: 72px;
+    right: 10px;
+    width: 112px;
+    height: 120px;
+  }
+}
+
+@media (max-width: 520px) {
+  .allay-companion-slot {
+    display: none;
+  }
+}

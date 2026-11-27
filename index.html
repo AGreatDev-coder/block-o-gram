@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLOCKOGRAM</title>
+  <meta name="description" content="Your ultimate encyclopedia for every block, item, mob and biome in Minecraft." />
+
+  <!-- Critical loader styles first to prevent any flash -->
+  <link rel="stylesheet" href="styles/loader.css" />
+
+  <!-- Preload primary forest sunset bg, first slide, and pixel font -->
+  <link rel="preload" as="image" href="public/assets/blockopedia-forest-bg.png" type="image/png" />
+  <link rel="preload" as="font" href="assets/fonts/BlockopediaPixel.ttf" type="font/ttf" crossorigin />
+
+  <link rel="stylesheet" href="styles/slideshow.css" />
+  <link rel="stylesheet" href="styles/landing.css" />
+  <link rel="stylesheet" href="styles/header.css" />
+  <link rel="stylesheet" href="styles/ore-burst.css" />
+  <link rel="stylesheet" href="styles/about-modal.css" />
+  <link rel="stylesheet" href="styles/overview.css" />
+  <link rel="stylesheet" href="styles/cursor.css" />
+  <link rel="stylesheet" href="styles/allay.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="is-loading" style="background-color: #1c130d;">
+  <!-- Classic Minecraft World Loading Screen -->
+  <div id="mc-loader" class="mc-loader" role="status" aria-live="polite" aria-label="Loading BLOCKOGRAM world">
+    <p id="mc-loader-percent" class="mc-loader-percent">0%</p>
+    <div class="mc-loader-box" aria-hidden="true">
+      <div class="mc-loader-inner">
+        <svg
+          class="mc-loader-pixel-anim"
+          viewBox="0 0 60 60"
+          shape-rendering="crispEdges"
+          aria-hidden="true"
+        >
+          <!-- Outer Minecraft Green pixel blocks (4 staggered quadrants) -->
+          <rect class="px-block px-g1" x="0" y="0" width="30" height="30" fill="#78c848" />
+          <rect class="px-block px-g2" x="30" y="0" width="30" height="30" fill="#78c848" />
+          <rect class="px-block px-g3" x="30" y="30" width="30" height="30" fill="#78c848" />
+          <rect class="px-block px-g4" x="0" y="30" width="30" height="30" fill="#78c848" />
+
+          <!-- Middle White pixel blocks (4 staggered sides) -->
+          <rect class="px-block px-w1" x="10" y="10" width="20" height="20" fill="#f4f4f4" />
+          <rect class="px-block px-w2" x="30" y="10" width="20" height="20" fill="#f4f4f4" />
+          <rect class="px-block px-w3" x="30" y="30" width="20" height="20" fill="#f4f4f4" />
+          <rect class="px-block px-w4" x="10" y="30" width="20" height="20" fill="#f4f4f4" />
+
+          <!-- Inner Deep Blue core pixel blocks -->
+          <rect class="px-block px-b1" x="20" y="20" width="10" height="10" fill="#262b63" />
+          <rect class="px-block px-b2" x="30" y="20" width="10" height="10" fill="#262b63" />
+          <rect class="px-block px-b3" x="30" y="30" width="10" height="10" fill="#262b63" />
+          <rect class="px-block px-b4" x="20" y="30" width="10" height="10" fill="#262b63" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Continuous Full-Page Minecraft World Background (Forest Sunset + Slideshow + Particles) -->
+    <div id="world-bg" class="world-bg" aria-hidden="true">
+      <div class="slideshow-stage" aria-live="off">
+        <div class="slideshow-slide" data-motion="valley" data-particles="sunmotes">
+          <picture class="slideshow-picture">
+            <img
+              class="slideshow-img"
+              src="public/assets/blockopedia-forest-bg.png"
+              alt="Minecraft forest sunset landscape overlooking water and golden clouds"
+              decoding="async"
+              fetchpriority="high"
+              style="--pos-desktop: 50% 50%; --pos-tablet: 50% 50%; --pos-mobile: 55% 50%;"
+            />
+          </picture>
+        </div>
+
+        <div class="slideshow-slide" data-motion="bamboo" data-particles="spores">
+          <picture class="slideshow-picture">
+            <source data-srcset="assets/slides/01-bamboo-sanctuary.webp" type="image/webp" />
+            <img
+              class="slideshow-img"
+              data-src="assets/slides/01-bamboo-sanctuary.jpg"
+              alt="Sunlit Minecraft bamboo forest with a lush flowering azalea tree"
+              loading="lazy"
+              decoding="async"
+              style="--pos-desktop: 50% 48%; --pos-tablet: 48% 50%; --pos-mobile: 46% 50%;"
+            />
+          </picture>
+        </div>
+
+        <div class="slideshow-slide" data-motion="peaks" data-particles="sunmotes">
+          <picture class="slideshow-picture">
+            <source data-srcset="assets/slides/02-snowy-peaks.webp" type="image/webp" />
+            <img
+              class="slideshow-img"
+              data-src="assets/slides/02-snowy-peaks.jpg"
+              alt="Snowy Minecraft mountain peaks at sunset with a warm campfire"
+              loading="lazy"
+              decoding="async"
+              style="--pos-desktop: 50% 50%; --pos-tablet: 50% 52%; --pos-mobile: 50% 55%;"
+            />
+          </picture>
+        </div>
+
+        <div class="slideshow-slide" data-motion="end" data-particles="void">
+          <picture class="slideshow-picture">
+            <source data-srcset="assets/slides/03-end-void.webp" type="image/webp" />
+            <img
+              class="slideshow-img"
+              data-src="assets/slides/03-end-void.jpg"
+              alt="Floating End islands and chorus plants beneath a starry purple nebula"
+              loading="lazy"
+              decoding="async"
+              style="--pos-desktop: 50% 46%; --pos-tablet: 45% 46%; --pos-mobile: 42% 45%;"
+            />
+          </picture>
+        </div>
+
+        <div class="slideshow-slide" data-motion="nether" data-particles="embers">
+          <picture class="slideshow-picture">
+            <source data-srcset="assets/slides/04-nether-cavern.webp" type="image/webp" />
+            <img
+              class="slideshow-img"
+              data-src="assets/slides/04-nether-cavern.jpg"
+              alt="Glowing Nether cavern with dramatic lava falls and atmospheric mist"
+              loading="lazy"
+              decoding="async"
+              style="--pos-desktop: 50% 50%; --pos-tablet: 48% 52%; --pos-mobile: 46% 54%;"
+            />
+          </picture>
+        </div>
+
+        <div class="slideshow-slide" data-motion="cherry" data-particles="petals">
+          <picture class="slideshow-picture">
+            <source data-srcset="assets/slides/05-cherry-grove.webp" type="image/webp" />
+            <img
+              class="slideshow-img"
+              data-src="assets/slides/05-cherry-grove.jpg"
+              alt="Tranquil Minecraft cherry blossom grove with a glowing pond and frog"
+              loading="lazy"
+              decoding="async"
+              style="--pos-desktop: 50% 52%; --pos-tablet: 52% 54%; --pos-mobile: 54% 58%;"
+            />
+          </picture>
+        </div>
+      </div>
+
+      <div class="slideshow-readability"></div>
+      <div class="slideshow-vignette"></div>
+      <canvas id="slideshow-particles" class="slideshow-particles"></canvas>
+    </div>
+
+    <section
+      id="hero-slideshow"
+      class="cinematic-slideshow"
+      aria-label="BLOCKOGRAM opening experience"
+    >
+
+      <!-- Top Header: Logo (Left) & Navigation Buttons (Right) -->
+      <header class="site-header">
+        <a href="#" class="site-logo-link" aria-label="Minecraft">
+          <img
+            src="assets/images/minecraft-logo.png"
+            alt="Minecraft"
+            class="site-logo-img"
+            decoding="async"
+          />
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <button type="button" id="nav-about-btn" class="nav-btn nav-btn--primary">
+            ABOUT ME
+          </button>
+          <a
+            id="nav-guide-btn"
+            href="https://minecraft-rho-pied-13.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-btn nav-btn--outline"
+          >
+            GUIDE
+          </a>
+        </nav>
+      </header>
+
+      <!-- 2. Subtle Floating Atmospheric Particles -->
+      <canvas id="slideshow-particles" class="slideshow-particles" aria-hidden="true"></canvas>
+
+      <!-- 3, 4, 5. Centered Wordmark, Tagline, and Enter Button -->
+      <div class="blockopedia-hero">
+        <div class="blockopedia-center">
+          <h1 style="margin: 0; line-height: 0;">
+            <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">BLOCKOGRAM</span>
+            <svg
+              class="blockopedia-wordmark"
+              viewBox="0 0 646 112"
+              role="img"
+              aria-label="BLOCKOGRAM"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <!-- Metallic / stone face gradient -->
+                <linearGradient id="stoneFace" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#f7f9fb" />
+                  <stop offset="28%" stop-color="#dfe4ea" />
+                  <stop offset="72%" stop-color="#b4bcc6" />
+                  <stop offset="100%" stop-color="#8b94a0" />
+                </linearGradient>
+
+                <!-- Subtle top bevel highlight -->
+                <linearGradient id="topBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+                  <stop offset="18%" stop-color="#ffffff" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- Original chunky pixel-geometric BLOCKOGRAM glyphs -->
+                <g id="blockopedia-glyphs">
+                  <!-- B -->
+                  <path d="M20 10 H62 V18 H70 V40 H62 V48 H72 V72 H62 V80 H20 Z M34 23 V38 H56 V23 Z M34 51 V67 H58 V51 Z" fill-rule="evenodd" />
+                  <!-- L -->
+                  <path d="M82 10 H96 V66 H126 V80 H82 Z" />
+                  <!-- O -->
+                  <path d="M144 10 H180 V18 H188 V72 H180 V80 H144 V72 H136 V18 H144 Z M150 24 V66 H174 V24 Z" fill-rule="evenodd" />
+                  <!-- C -->
+                  <path d="M206 10 H242 V18 H248 V31 H234 V24 H212 V66 H234 V59 H248 V72 H242 V80 H206 V72 H198 V18 H206 Z" />
+                  <!-- K -->
+                  <path d="M258 10 H272 V38 H282 V24 H292 V10 H308 V24 H298 V38 H288 V50 H298 V64 H308 V80 H292 V64 H282 V52 H272 V80 H258 Z" />
+                  <!-- O -->
+                  <path d="M326 10 H362 V18 H370 V72 H362 V80 H326 V72 H318 V18 H326 Z M332 24 V66 H356 V24 Z" fill-rule="evenodd" />
+                  <!-- G -->
+                  <path d="M388 10 H424 V18 H432 V30 H418 V24 H394 V66 H418 V52 H406 V40 H432 V72 H424 V80 H388 V72 H380 V18 H388 Z" />
+                  <!-- R -->
+                  <path d="M442 10 H484 V18 H492 V42 H484 V50 H478 L492 80 H476 L464 52 H456 V80 H442 Z M456 23 V39 H478 V23 Z" fill-rule="evenodd" />
+                  <!-- A -->
+                  <path d="M512 10 H546 V18 H556 V80 H542 V56 H516 V80 H502 V18 H512 Z M516 24 V43 H542 V24 Z" fill-rule="evenodd" />
+                  <!-- M -->
+                  <path d="M566 10 H582 V24 H591 V38 H601 V24 H610 V10 H626 V80 H612 V38 H602 V54 H590 V38 H580 V80 H566 Z" />
+                </g>
+
+                <clipPath id="glyphClip">
+                  <use href="#blockopedia-glyphs" />
+                </clipPath>
+              </defs>
+
+              <!-- 3D Stepped Extrusion Depth -->
+              <g transform="translate(0, 14)">
+                <use href="#blockopedia-glyphs" fill="#07090c" stroke="#07090c" stroke-width="6" stroke-linejoin="miter" />
+              </g>
+              <g transform="translate(0, 11)">
+                <use href="#blockopedia-glyphs" fill="#101318" stroke="#101318" stroke-width="6" stroke-linejoin="miter" />
+              </g>
+              <g transform="translate(0, 8)">
+                <use href="#blockopedia-glyphs" fill="#1a1f26" stroke="#1a1f26" stroke-width="5" stroke-linejoin="miter" />
+              </g>
+              <g transform="translate(0, 4)">
+                <use href="#blockopedia-glyphs" fill="#272d37" stroke="#0d1014" stroke-width="5" stroke-linejoin="miter" />
+              </g>
+
+              <!-- Outer Dark Bevel Outline -->
+              <use href="#blockopedia-glyphs" fill="#0b0d11" stroke="#0b0d11" stroke-width="4.5" stroke-linejoin="miter" />
+
+              <!-- Front Stone / Metallic Face -->
+              <use href="#blockopedia-glyphs" fill="url(#stoneFace)" />
+
+              <!-- Top Specular Highlight -->
+              <use href="#blockopedia-glyphs" fill="url(#topBevel)" />
+
+              <!-- Subtle Pixel-Carved Stone Cracks & Chiseled Notches -->
+              <g clip-path="url(#glyphClip)" stroke="#232830" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" fill="none" opacity="0.72">
+                <!-- B cracks -->
+                <path d="M20 34 L28 34 L31 31 M62 62 L54 62 L51 65 M44 10 L44 16" />
+                <!-- L cracks -->
+                <path d="M82 28 L89 28 L92 31 M110 80 L110 72 L114 69" />
+                <!-- O1 cracks -->
+                <path d="M136 32 L143 32 L146 35 M165 10 L165 17 M174 56 L181 56 L184 53" />
+                <!-- C cracks -->
+                <path d="M198 44 L206 44 L209 41 M225 80 L225 72 L229 69" />
+                <!-- K cracks -->
+                <path d="M258 30 L266 30 M296 16 L290 22 M294 64 L302 64" />
+                <!-- O2 cracks -->
+                <path d="M318 48 L326 48 L329 45 M346 10 L346 16 M356 34 L364 34" />
+                <!-- G cracks -->
+                <path d="M380 34 L388 34 L391 31 M408 10 L408 17 M418 62 L426 62" />
+                <!-- R cracks -->
+                <path d="M442 32 L450 32 M468 10 L468 16 M442 62 L449 62" />
+                <!-- A cracks -->
+                <path d="M502 48 L510 48 L513 45 M529 10 L529 17 M542 62 L550 62" />
+                <!-- M cracks -->
+                <path d="M566 36 L574 36 M612 46 L620 46 M596 42 L596 54" />
+              </g>
+            </svg>
+          </h1>
+
+          <p class="blockopedia-tagline">
+            Your ultimate encyclopedia for every block, item, mob and biome in Minecraft.
+          </p>
+
+          <a
+            id="enter-encyclopedia-btn"
+            href="encyclopedia.html"
+            class="blockopedia-enter-btn"
+          >
+            ENTER YOUR ENCYCLOPEDIA
+          </a>
+        </div>
+      </div>
+      <!-- 6. Interactive 3D Allay Hero Companion (dedicated hero-side slot) -->
+      <div
+        id="allay-companion"
+        class="allay-companion-slot"
+        data-cursor="interactive"
+        aria-label="Interactive 3D Minecraft Allay companion"
+      ></div>
+
+      <!-- Bottom-Center CTA Button -->
+      <div class="hero-scroll-cta-wrap">
+        <a href="#project-overview" id="hero-scroll-cta" class="hero-scroll-cta">
+          <span class="hero-cta-mote hero-cta-mote--1" aria-hidden="true"></span>
+          <span class="hero-cta-mote hero-cta-mote--2" aria-hidden="true"></span>
+          <span class="hero-cta-mote hero-cta-mote--3" aria-hidden="true"></span>
+          <span>What I built in this website</span>
+          <svg class="hero-cta-arrow" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 4h2v2H2V4zm6 0h2v2H8V4zm-4 2h4v2H4V6zm1 2h2v2H5V8z" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Cinematic Project Overview Section -->
+    <section id="project-overview" class="overview-section" aria-label="BLOCKOGRAM Project Overview">
+      <div class="overview-container">
+        <!-- Introduction -->
+        <header class="overview-intro reveal-on-scroll">
+          <h2 class="overview-display-title">BEYOND THE BLOCKS</h2>
+          <span class="overview-underline" aria-hidden="true"></span>
+          <p class="overview-subtitle">One world. Every detail. All in one place.</p>
+          <p class="overview-lead">
+            BLOCKOGRAM is a Minecraft encyclopedia designed to bring the game's blocks, items,
+            crafting information, appearances and world details together in one place.
+          </p>
+        </header>
+
+        <!-- Chapter 01: Block Information -->
+        <article class="chapter-row chapter-row--grass reveal-on-scroll">
+          <div class="chapter-visual chapter-visual--grass">
+            <div class="chapter-visual-glow" aria-hidden="true"></div>
+            <div class="chapter-motes" aria-hidden="true">
+              <span class="chapter-mote chapter-mote--a"></span>
+              <span class="chapter-mote chapter-mote--b"></span>
+              <span class="chapter-mote chapter-mote--c"></span>
+              <span class="chapter-mote chapter-mote--d"></span>
+            </div>
+            <div class="chapter-visual-inner" data-parallax-speed="0.06">
+              <img
+                src="assets/blocks/grass-block.png"
+                alt="Minecraft Grass Block"
+                class="chapter-block-img"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="chapter-shadow" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="chapter-content">
+            <div class="chapter-header">
+              <span class="chapter-num">01</span>
+              <span class="chapter-kicker">BLOCK INFORMATION</span>
+            </div>
+            <h3 class="chapter-title">EVERY BLOCK, EVERY DETAIL</h3>
+            <p class="chapter-desc">
+              Explore Minecraft blocks with their visual appearance, block identifiers,
+              properties, natural generation, biome locations and other relevant information.
+            </p>
+            <ul class="chapter-list">
+              <li>Block appearance and textures.</li>
+              <li>Block IDs and variants.</li>
+              <li>Biomes and natural generation.</li>
+              <li>Mining properties and requirements.</li>
+              <li>Drops and block-specific behaviour.</li>
+            </ul>
+          </div>
+        </article>
+
+        <div class="pixel-divider" aria-hidden="true">
+          <span class="pixel-divider-line"></span>
+          <span class="pixel-divider-gem"></span>
+          <span class="pixel-divider-line"></span>
+        </div>
+
+        <!-- Chapter 02: Crafting & Recipes -->
+        <article class="chapter-row chapter-row--reverse chapter-row--craft reveal-on-scroll">
+          <div class="chapter-visual chapter-visual--craft">
+            <div class="chapter-visual-glow" aria-hidden="true"></div>
+            <div class="chapter-motes" aria-hidden="true">
+              <span class="chapter-mote chapter-mote--a"></span>
+              <span class="chapter-mote chapter-mote--b"></span>
+              <span class="chapter-mote chapter-mote--c"></span>
+              <span class="chapter-mote chapter-mote--d"></span>
+            </div>
+            <div class="chapter-visual-inner" data-parallax-speed="-0.06">
+              <img
+                src="assets/blocks/crafting-table.png"
+                alt="Minecraft Crafting Table"
+                class="chapter-block-img"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="chapter-shadow" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="chapter-content">
+            <div class="chapter-header">
+              <span class="chapter-num">02</span>
+              <span class="chapter-kicker">CRAFTING &amp; RECIPES</span>
+            </div>
+            <h3 class="chapter-title">KNOW WHAT YOU CAN CRAFT</h3>
+            <p class="chapter-desc">
+              Discover crafting recipes, ingredients, quantities and the items that can be
+              created directly or through intermediate crafting steps.
+            </p>
+            <ul class="chapter-list">
+              <li>Crafting recipes.</li>
+              <li>Required ingredients and quantities.</li>
+              <li>Direct crafting outputs.</li>
+              <li>Processing and smelting information.</li>
+              <li>Related item transformations.</li>
+            </ul>
+            <p class="chapter-note">
+              Direct crafting recipes are clearly separated from multi-step recipes that require intermediate materials.
+            </p>
+          </div>
+        </article>
+
+        <div class="pixel-divider" aria-hidden="true">
+          <span class="pixel-divider-line"></span>
+          <span class="pixel-divider-gem"></span>
+          <span class="pixel-divider-line"></span>
+        </div>
+
+        <!-- Chapter 03: Game Mechanics & Details -->
+        <article class="chapter-row chapter-row--enchant reveal-on-scroll">
+          <div class="chapter-visual chapter-visual--enchant">
+            <div class="chapter-visual-glow" aria-hidden="true"></div>
+            <div class="chapter-motes" aria-hidden="true">
+              <span class="chapter-mote chapter-mote--a"></span>
+              <span class="chapter-mote chapter-mote--b"></span>
+              <span class="chapter-mote chapter-mote--c"></span>
+              <span class="chapter-mote chapter-mote--d"></span>
+            </div>
+            <div class="chapter-visual-inner" data-parallax-speed="0.06">
+              <img
+                src="assets/blocks/enchanting-table.png"
+                alt="Minecraft Enchanting Table"
+                class="chapter-block-img"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="chapter-shadow" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="chapter-content">
+            <div class="chapter-header">
+              <span class="chapter-num">03</span>
+              <span class="chapter-kicker">GAME MECHANICS &amp; DETAILS</span>
+            </div>
+            <h3 class="chapter-title">UNDERSTAND THE DETAILS</h3>
+            <p class="chapter-desc">
+              Go beyond basic item descriptions and explore relevant Minecraft mechanics,
+              properties, interactions and additional information.
+            </p>
+            <ul class="chapter-list">
+              <li>Item and block properties.</li>
+              <li>Relevant gameplay mechanics.</li>
+              <li>Special interactions.</li>
+              <li>Version-specific differences.</li>
+              <li>Additional verified information.</li>
+            </ul>
+            <p class="chapter-note">
+              Not every item supports every category—each entry displays only the verified information that applies to it.
+            </p>
+          </div>
+        </article>
+
+        <!-- Final Closing Statement -->
+        <div class="overview-closing reveal-on-scroll">
+          <h2 class="overview-closing-title">BUILT FOR THE LOVE OF MINECRAFT</h2>
+          <p class="overview-closing-desc">
+            From discovering a block's properties to understanding how items are crafted,
+            BLOCKOGRAM brings useful Minecraft knowledge together for everyone who loves exploring this world.
+          </p>
+          <div class="closing-block-trio" aria-hidden="true">
+            <span class="mini-mc-block mini-mc-block--emerald"></span>
+            <span class="mini-mc-block mini-mc-block--stone"></span>
+            <span class="mini-mc-block mini-mc-block--diamond"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p class="site-footer-text">
+        <span>MADE BY RONAK</span>
+        <img
+          src="assets/images/creeper-heart.png"
+          alt="Minecraft Creeper heart"
+          class="footer-heart-img"
+          decoding="async"
+        />
+      </p>
+    </footer>
+  </main>
+
+  <!-- 7. Minecraft-Style About Me Profile Popup -->
+  <div
+    id="about-modal"
+    class="about-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="about-modal-name"
+    hidden
+  >
+    <div class="about-modal-card">
+      <div class="about-modal-inner">
+        <button
+          type="button"
+          id="about-modal-close"
+          class="about-modal-close"
+          aria-label="Close profile popup"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M1 1h2v2H1V1zm8 0h2v2H9V1zM3 3h2v2H3V3zm4 0h2v2H7V3zM5 5h2v2H5V5zM3 7h2v2H3V7zm4 0h2v2H7V7zM1 9h2v2H1V9zm8 0h2v2H9V9z" />
+          </svg>
+        </button>
+
+        <div class="about-modal-body">
+          <!-- Dedicated 3D-Style Character Pedestal Stage -->
+          <div id="about-stage" class="about-stage">
+            <canvas id="about-stage-particles" class="about-stage-canvas" aria-hidden="true"></canvas>
+
+            <div class="about-avatar-float">
+              <img
+                src="assets/images/ronak-avatar.png"
+                alt="Ronak Minecraft player avatar"
+                class="about-avatar-img"
+                decoding="async"
+              />
+            </div>
+
+            <div class="about-stage-shadow" aria-hidden="true"></div>
+
+            <div class="about-pedestal" aria-hidden="true">
+              <div class="about-pedestal-ring"></div>
+              <div class="about-pedestal-base"></div>
+            </div>
+          </div>
+
+          <div class="about-profile-info">
+            <h2 id="about-modal-name" class="about-name-wrap">
+              <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">RONAK</span>
+              <svg
+                class="about-name-svg"
+                viewBox="0 0 320 98"
+                role="img"
+                aria-label="RONAK"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <g id="ronak-glyphs">
+                    <!-- R -->
+                    <path d="M10 10 H52 V18 H60 V42 H52 V50 H46 L60 76 H44 L32 52 H24 V76 H10 Z M24 23 V39 H46 V23 Z" fill-rule="evenodd" />
+                    <!-- O -->
+                    <path d="M80 10 H116 V18 H124 V68 H116 V76 H80 V68 H72 V18 H80 Z M86 24 V62 H110 V24 Z" fill-rule="evenodd" />
+                    <!-- N -->
+                    <path d="M134 10 H148 V24 H158 V38 H168 V10 H182 V76 H168 V54 H158 V40 H148 V76 H134 Z" />
+                    <!-- A -->
+                    <path d="M202 10 H236 V18 H246 V76 H232 V54 H206 V76 H192 V18 H202 Z M206 24 V42 H232 V24 Z" fill-rule="evenodd" />
+                    <!-- K -->
+                    <path d="M256 10 H270 V36 H280 V22 H290 V10 H306 V22 H296 V36 H286 V48 H296 V62 H306 V76 H290 V62 H280 V50 H270 V76 H256 Z" />
+                  </g>
+                  <clipPath id="ronakClip">
+                    <use href="#ronak-glyphs" />
+                  </clipPath>
+                </defs>
+
+                <!-- 3D Stepped Extrusion Depth -->
+                <g transform="translate(0, 10)">
+                  <use href="#ronak-glyphs" fill="#07090c" stroke="#07090c" stroke-width="5" stroke-linejoin="miter" />
+                </g>
+                <g transform="translate(0, 7)">
+                  <use href="#ronak-glyphs" fill="#12161c" stroke="#12161c" stroke-width="5" stroke-linejoin="miter" />
+                </g>
+                <g transform="translate(0, 3.5)">
+                  <use href="#ronak-glyphs" fill="#232933" stroke="#0c0f13" stroke-width="4.5" stroke-linejoin="miter" />
+                </g>
+
+                <!-- Outer Bevel Outline -->
+                <use href="#ronak-glyphs" fill="#0b0d11" stroke="#0b0d11" stroke-width="4" stroke-linejoin="miter" />
+                <!-- Stone Face -->
+                <use href="#ronak-glyphs" fill="url(#stoneFace)" />
+                <!-- Top Bevel Highlight -->
+                <use href="#ronak-glyphs" fill="url(#topBevel)" />
+                <!-- Subtle Stone Cracks -->
+                <g clip-path="url(#ronakClip)" stroke="#232830" stroke-width="1.8" stroke-linecap="square" fill="none" opacity="0.7">
+                  <path d="M10 34 L18 34 L21 31 M72 44 L80 44 M110 28 L118 28 M134 38 L142 38 M206 32 L214 32 M256 46 L264 46" />
+                </g>
+              </svg>
+            </h2>
+
+            <div class="about-role-wrap">
+              <p class="about-role">DEVELOPER</p>
+              <span class="about-role-bar" aria-hidden="true"></span>
+            </div>
+
+            <div class="about-bio">
+              <p class="about-bio-line">I'm a developer who genuinely enjoys the world of Minecraft.</p>
+              <p class="about-bio-line">That passion inspired me to create BLOCKOGRAM.</p>
+              <p class="about-bio-line">I wanted to bring Minecraft's blocks, items, mobs and biomes together in one place.</p>
+              <p class="about-bio-line">Built for everyone who loves exploring and discovering more about this game.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="scripts/main.js"></script>
+</body>
+</html>

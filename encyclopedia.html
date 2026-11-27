@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLOCKOGRAM — Minecraft Knowledge Encyclopedia</title>
+  <link rel="preload" as="font" href="assets/fonts/BlockopediaPixel.ttf" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="styles/encyclopedia.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="ency-header">
+    <a href="index.html" class="ency-brand">
+      <span class="ency-brand-title">BLOCKOGRAM</span>
+      <span class="ency-brand-badge">JAVA 26.3</span>
+    </a>
+
+    <nav class="ency-nav" aria-label="Encyclopedia Navigation">
+      <button type="button" class="ency-nav-btn is-active" data-nav-view="index">Index</button>
+      <button type="button" class="ency-nav-btn" data-nav-cat="blocks-building">Blocks</button>
+      <button type="button" class="ency-nav-btn" data-nav-cat="ores-minerals">Ores</button>
+      <button type="button" class="ency-nav-btn" data-nav-cat="items-materials">Items</button>
+      <button type="button" class="ency-nav-btn" data-nav-cat="mobs-creatures">Mobs</button>
+      <button type="button" class="ency-nav-btn" data-nav-view="biomes">Biomes</button>
+      <button type="button" class="ency-nav-btn" data-nav-view="recipes">Crafting</button>
+      <button type="button" class="ency-nav-btn" data-nav-view="search">Search</button>
+      <button type="button" class="ency-nav-btn" id="btn-sound-toggle" aria-pressed="false">SFX: OFF</button>
+    </nav>
+  </header>
+
+  <div id="ency-breadcrumbs" class="ency-breadcrumbs" aria-label="Breadcrumb"></div>
+
+  <main id="ency-outlet" class="ency-main"></main>
+
+  <!-- Minecraft-style Hover Tooltip -->
+  <div id="mc-tooltip" class="mc-tooltip" hidden></div>
+
+  <!-- Expanded Crafting Grid Modal -->
+  <div id="recipe-modal" class="recipe-modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="recipe-modal-card">
+      <button type="button" id="recipe-modal-close" class="recipe-modal-close" aria-label="Close recipe">×</button>
+      <h2 id="recipe-modal-title" class="section-title" style="font-size:1.05rem;margin-bottom:4px;"></h2>
+      <p id="recipe-modal-method" class="recipe-meta"></p>
+
+      <div class="crafting-bench">
+        <div id="recipe-modal-grid" class="crafting-grid-3x3"></div>
+        <span class="crafting-arrow" aria-hidden="true">→</span>
+        <div id="recipe-modal-output" class="mc-slot is-filled crafting-output-slot"></div>
+      </div>
+
+      <p id="recipe-modal-note" class="recipe-meta"></p>
+    </div>
+  </div>
+
+  <script type="module" src="scripts/encyclopedia/app.js"></script>
+</body>
+</html>

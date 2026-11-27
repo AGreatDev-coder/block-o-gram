@@ -1,0 +1,498 @@
+/* ==========================================================================
+   BLOCKOPEDIA — Premium Minecraft RPG About Me Profile Popup
+   Obsidian/stone multi-layered UI, floating pedestal, rotating ring & parallax
+   ========================================================================== */
+
+.about-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(10, 20, 18, 0.72) 0%,
+    rgba(4, 6, 10, 0.84) 100%
+  );
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.about-modal-backdrop[hidden] {
+  display: none;
+}
+
+.about-modal-backdrop.is-open {
+  opacity: 1;
+}
+
+.about-modal-backdrop.is-closing {
+  opacity: 0;
+}
+
+/* Outer Obsidian RPG Frame */
+.about-modal-card {
+  position: relative;
+  width: min(94vw, 790px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #1b222a 0%, #0d1015 100%);
+  border: 2px solid #2e3946;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 2px #07090c,
+    0 8px 0 #090c10,
+    0 28px 70px rgba(0, 0, 0, 0.85),
+    0 0 42px rgba(78, 196, 72, 0.18);
+  transform: scale(0.88) translate3d(0, 14px, 0);
+  opacity: 0;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1.14, 0.36, 1),
+    opacity 240ms ease;
+}
+
+/* Corner Emerald Pixel Brackets */
+.about-modal-card::before,
+.about-modal-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.about-modal-card::before {
+  background:
+    linear-gradient(#6ee458, #6ee458) top left / 18px 3px no-repeat,
+    linear-gradient(#6ee458, #6ee458) top left / 3px 18px no-repeat,
+    linear-gradient(#6ee458, #6ee458) top right / 18px 3px no-repeat,
+    linear-gradient(#6ee458, #6ee458) top right / 3px 18px no-repeat,
+    linear-gradient(#52e5ff, #52e5ff) bottom left / 18px 3px no-repeat,
+    linear-gradient(#52e5ff, #52e5ff) bottom left / 3px 18px no-repeat,
+    linear-gradient(#52e5ff, #52e5ff) bottom right / 18px 3px no-repeat,
+    linear-gradient(#52e5ff, #52e5ff) bottom right / 3px 18px no-repeat;
+}
+
+.about-modal-backdrop.is-open .about-modal-card {
+  transform: scale(1) translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.about-modal-backdrop.is-closing .about-modal-card {
+  transform: scale(0.92) translate3d(0, 10px, 0);
+  opacity: 0;
+  transition:
+    transform 210ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 200ms ease;
+}
+
+/* Inner Stone Chamber */
+.about-modal-inner {
+  position: relative;
+  padding: clamp(22px, 3.2vw, 34px);
+  background:
+    radial-gradient(circle at 22% 48%, rgba(74, 198, 92, 0.08) 0%, transparent 52%),
+    radial-gradient(circle at 22% 52%, rgba(62, 224, 255, 0.06) 0%, transparent 45%),
+    linear-gradient(160deg, #161b22 0%, #0f1318 60%, #12171e 100%);
+  border: 1px solid #262f3a;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.6);
+}
+
+/* Top-Right Pixel Close Button */
+.about-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 2px;
+  background: #11161d;
+  border: 1px solid #384452;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 0 #07090c;
+  color: #aeb8c4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.about-modal-close:hover {
+  background: rgba(62, 132, 41, 0.28);
+  border-color: #6ee458;
+  color: #a8ff8e;
+  box-shadow:
+    inset 0 1px 0 rgba(168, 255, 142, 0.2),
+    0 2px 0 #17330e,
+    0 0 14px rgba(88, 178, 60, 0.35);
+  transform: translateY(-1px);
+}
+
+.about-modal-close:active {
+  transform: translateY(1px);
+}
+
+.about-modal-close:focus-visible {
+  outline: 2px solid #b6f5a4;
+  outline-offset: 2px;
+}
+
+.about-modal-close svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+/* Grid: Character Pedestal Stage (Left) + Profile Chamber (Right) */
+.about-modal-body {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  align-items: center;
+  gap: clamp(22px, 3.4vw, 38px);
+}
+
+/* ==========================================================================
+   Character Showcase Stage — Floating Avatar, Pedestal, Rotating Ring
+   ========================================================================== */
+.about-stage {
+  position: relative;
+  height: 270px;
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 42%, rgba(82, 232, 132, 0.16) 0%, rgba(56, 214, 255, 0.09) 44%, transparent 74%),
+    linear-gradient(180deg, #0c1015 0%, #090c10 100%);
+  border: 1px solid #25303c;
+  box-shadow:
+    inset 0 2px 14px rgba(0, 0, 0, 0.8),
+    inset 0 -1px 0 rgba(110, 228, 88, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  --px: 0px;
+  --py: 0px;
+  --rx: 0deg;
+  --ry: 0deg;
+}
+
+.about-stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Floating Avatar with Mouse Parallax */
+.about-avatar-float {
+  position: relative;
+  z-index: 3;
+  width: 148px;
+  height: 148px;
+  margin-top: -18px;
+  transform:
+    translate3d(var(--px), var(--py), 0)
+    perspective(500px)
+    rotateX(var(--rx))
+    rotateY(var(--ry));
+  transition: transform 140ms ease-out;
+  will-change: transform;
+}
+
+.about-avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: about-bob 3.6s ease-in-out infinite;
+  filter:
+    drop-shadow(0 0 12px rgba(94, 224, 118, 0.34))
+    drop-shadow(0 0 22px rgba(68, 216, 255, 0.2))
+    drop-shadow(0 14px 16px rgba(0, 0, 0, 0.72));
+}
+
+/* Dynamic Shadow Beneath Floating Character */
+.about-stage-shadow {
+  position: relative;
+  z-index: 2;
+  width: 106px;
+  height: 18px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(16, 48, 34, 0.25) 55%, transparent 75%);
+  animation: about-shadow-pulse 3.6s ease-in-out infinite;
+}
+
+/* Rotating Circular Enchantment Platform + Obsidian Pedestal */
+.about-pedestal {
+  position: relative;
+  z-index: 2;
+  width: 170px;
+  height: 46px;
+  margin-top: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 360px;
+}
+
+.about-pedestal-ring {
+  position: absolute;
+  width: 142px;
+  height: 142px;
+  border-radius: 50%;
+  border: 2px dashed rgba(110, 228, 88, 0.62);
+  box-shadow:
+    0 0 16px rgba(92, 220, 120, 0.3),
+    inset 0 0 16px rgba(72, 224, 255, 0.22);
+  transform: rotateX(72deg);
+  animation: about-ring-spin 14s linear infinite;
+}
+
+.about-pedestal-ring::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(82, 229, 255, 0.45);
+}
+
+.about-pedestal-base {
+  position: relative;
+  width: 124px;
+  height: 16px;
+  margin-top: 18px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #25303b 0%, #151b22 55%, #0c1015 100%);
+  border: 1px solid #3c4d5e;
+  box-shadow:
+    inset 0 2px 0 rgba(126, 240, 92, 0.35),
+    0 4px 0 #080a0d,
+    0 8px 18px rgba(0, 0, 0, 0.75);
+}
+
+@keyframes about-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes about-shadow-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
+}
+
+@keyframes about-ring-spin {
+  from {
+    transform: rotateX(72deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(72deg) rotateZ(360deg);
+  }
+}
+
+/* ==========================================================================
+   Profile Info & Staggered Entrance
+   ========================================================================== */
+.about-profile-info {
+  min-width: 0;
+  text-align: left;
+  padding-right: 14px;
+}
+
+.about-name-wrap {
+  margin: 0 0 6px;
+  line-height: 0;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 320ms ease 90ms, transform 360ms cubic-bezier(0.22, 1, 0.36, 1) 90ms;
+}
+
+.about-modal-backdrop.is-open .about-name-wrap {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.about-name-svg {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  overflow: visible;
+  filter:
+    drop-shadow(0 0 10px rgba(96, 214, 84, 0.28))
+    drop-shadow(0 8px 16px rgba(0, 0, 0, 0.72));
+  user-select: none;
+}
+
+.about-role-wrap {
+  display: inline-block;
+  margin-bottom: 18px;
+}
+
+.about-role {
+  margin: 0 0 6px;
+  font-family: var(--font-ui, 'Blockopedia Pixel', 'Courier New', monospace);
+  font-size: 0.84rem;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7ef05c;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.7),
+    0 0 12px rgba(110, 228, 88, 0.42);
+}
+
+.about-role-bar {
+  display: block;
+  height: 3px;
+  width: 100%;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #6ee458 0%, #52e5ff 65%, transparent 100%);
+  box-shadow: 0 0 10px rgba(110, 228, 88, 0.45);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+
+.about-modal-backdrop.is-open .about-role-bar {
+  transform: scaleX(1);
+}
+
+/* Description Lines */
+.about-bio {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.about-bio-line {
+  margin: 0;
+  padding: 7px 11px;
+  border-left: 2px solid rgba(110, 228, 88, 0.45);
+  background: rgba(10, 14, 19, 0.55);
+  font-family: var(--font-body, 'Blockopedia Pixel', 'Courier New', monospace);
+  font-size: 0.72rem;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.65;
+  letter-spacing: 0.025em;
+  color: rgba(235, 240, 245, 0.94);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  transform: translate3d(8px, 0, 0);
+  transition:
+    opacity 320ms ease,
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.about-bio-line:hover {
+  border-left-color: #7ef05c;
+  background: rgba(20, 32, 24, 0.6);
+}
+
+.about-modal-backdrop.is-open .about-bio-line:nth-child(1) { transition-delay: 140ms; opacity: 1; transform: translate3d(0, 0, 0); }
+.about-modal-backdrop.is-open .about-bio-line:nth-child(2) { transition-delay: 200ms; opacity: 1; transform: translate3d(0, 0, 0); }
+.about-modal-backdrop.is-open .about-bio-line:nth-child(3) { transition-delay: 260ms; opacity: 1; transform: translate3d(0, 0, 0); }
+.about-modal-backdrop.is-open .about-bio-line:nth-child(4) { transition-delay: 320ms; opacity: 1; transform: translate3d(0, 0, 0); }
+
+/* Mobile & Tablet Responsive */
+@media (max-width: 720px) {
+  .about-modal-inner {
+    padding: 20px 16px 20px;
+  }
+
+  .about-modal-body {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .about-stage {
+    height: 210px;
+  }
+
+  .about-avatar-float {
+    width: 116px;
+    height: 116px;
+    margin-top: -12px;
+  }
+
+  .about-profile-info {
+    padding-right: 0;
+    text-align: center;
+  }
+
+  .about-name-svg {
+    margin: 0 auto;
+    width: 196px;
+  }
+
+  .about-role-wrap {
+    margin-bottom: 14px;
+  }
+
+  .about-role-bar {
+    transform-origin: center center;
+    background: linear-gradient(90deg, transparent 0%, #6ee458 30%, #52e5ff 70%, transparent 100%);
+  }
+
+  .about-bio {
+    text-align: left;
+  }
+
+  .about-bio-line {
+    font-size: 0.65rem;
+    padding: 6px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-modal-backdrop,
+  .about-modal-card,
+  .about-name-wrap,
+  .about-role-bar,
+  .about-bio-line {
+    transition-duration: 120ms;
+    transition-delay: 0ms !important;
+    transform: none !important;
+  }
+
+  .about-avatar-img,
+  .about-stage-shadow,
+  .about-pedestal-ring {
+    animation: none !important;
+  }
+}

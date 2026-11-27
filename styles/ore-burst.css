@@ -1,0 +1,27 @@
+/* ==========================================================================
+   BLOCKOPEDIA — Minecraft Ore & Mineral Click Burst
+   Sits above hero/header (z-index: 45) and below About Me modal (z-index: 60)
+   ========================================================================== */
+
+.ore-burst-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ore-burst-item {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  will-change: transform, opacity;
+  filter:
+    drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.16));
+}

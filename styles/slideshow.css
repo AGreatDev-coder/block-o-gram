@@ -1,0 +1,418 @@
+/* ==========================================================================
+   Cinematic Minecraft Slideshow Component
+   GPU-composited crossfades, per-biome Ken Burns motion, & responsive framing
+   ========================================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: #06080b;
+}
+
+.world-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: #06080b;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.cinematic-slideshow {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 10;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Stage & layered slides */
+.slideshow-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #06080b;
+}
+
+.slideshow-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  will-change: opacity;
+  transition: opacity var(--slide-transition-ms, 2200ms) cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+/* Outgoing slide stays at opacity 1 underneath while incoming fades in on top */
+.slideshow-slide.is-exiting {
+  opacity: 1;
+  z-index: 1;
+}
+
+.slideshow-slide.is-active {
+  opacity: 1;
+  z-index: 2;
+}
+
+.slideshow-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.slideshow-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos-desktop, 50% 50%);
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+  transform: translate3d(0, 0, 0) scale(1.03);
+  filter: contrast(1.03) saturate(1.04);
+}
+
+/* Subtle per-biome Ken Burns animations (duration > hold + crossfade so motion never freezes mid-fade) */
+.slideshow-slide.is-active .slideshow-img,
+.slideshow-slide.is-exiting .slideshow-img {
+  animation-duration: 10500ms;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  animation-fill-mode: forwards;
+}
+
+.slideshow-slide[data-motion="bamboo"].is-active .slideshow-img,
+.slideshow-slide[data-motion="bamboo"].is-exiting .slideshow-img {
+  animation-name: kb-bamboo;
+}
+
+.slideshow-slide[data-motion="peaks"].is-active .slideshow-img,
+.slideshow-slide[data-motion="peaks"].is-exiting .slideshow-img {
+  animation-name: kb-peaks;
+}
+
+.slideshow-slide[data-motion="end"].is-active .slideshow-img,
+.slideshow-slide[data-motion="end"].is-exiting .slideshow-img {
+  animation-name: kb-end;
+}
+
+.slideshow-slide[data-motion="nether"].is-active .slideshow-img,
+.slideshow-slide[data-motion="nether"].is-exiting .slideshow-img {
+  animation-name: kb-nether;
+}
+
+.slideshow-slide[data-motion="cherry"].is-active .slideshow-img,
+.slideshow-slide[data-motion="cherry"].is-exiting .slideshow-img {
+  animation-name: kb-cherry;
+}
+
+@keyframes kb-bamboo {
+  0% {
+    transform: translate3d(-0.8%, 0.4%, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0.8%, -0.5%, 0) scale(1.085);
+  }
+}
+
+@keyframes kb-peaks {
+  0% {
+    transform: translate3d(0.9%, -0.3%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-0.7%, 0.4%, 0) scale(1.015);
+  }
+}
+
+@keyframes kb-end {
+  0% {
+    transform: translate3d(-0.6%, -0.6%, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0.7%, 0.5%, 0) scale(1.09);
+  }
+}
+
+@keyframes kb-nether {
+  0% {
+    transform: translate3d(0.5%, 0.7%, 0) scale(1.085);
+  }
+  100% {
+    transform: translate3d(-0.6%, -0.4%, 0) scale(1.02);
+  }
+}
+
+@keyframes kb-cherry {
+  0% {
+    transform: translate3d(-0.5%, 0.3%, 0) scale(1.025);
+  }
+  100% {
+    transform: translate3d(0.6%, -0.5%, 0) scale(1.085);
+  }
+}
+
+/* Atmospheric Depth, Gradient & Vignette Overlays */
+.slideshow-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  /* Soft dark gradient for foreground readability + subtle bottom/top framing */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 9, 12, 0.58) 0%,
+      rgba(6, 9, 12, 0.14) 28%,
+      rgba(6, 9, 12, 0.22) 60%,
+      rgba(6, 9, 12, 0.78) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(6, 9, 12, 0.62) 0%,
+      rgba(6, 9, 12, 0.26) 45%,
+      rgba(6, 9, 12, 0.1) 100%
+    );
+}
+
+.slideshow-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 88% 85% at 50% 50%,
+    transparent 62%,
+    rgba(4, 6, 9, 0.28) 100%
+  );
+}
+
+/* Ambient Particle Canvas */
+.slideshow-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Minimal Navigation Controls */
+.slideshow-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 11, 15, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.86);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 240ms ease, background-color 240ms ease, border-color 240ms ease, transform 240ms ease;
+}
+
+.cinematic-slideshow:hover .slideshow-arrow,
+.slideshow-arrow:focus-visible {
+  opacity: 0.95;
+}
+
+.slideshow-arrow:hover {
+  background: rgba(14, 19, 25, 0.62);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.slideshow-arrow:focus-visible {
+  outline: 2px solid rgba(130, 224, 155, 0.85);
+  outline-offset: 2px;
+}
+
+.slideshow-arrow--prev {
+  left: clamp(12px, 2.2vw, 32px);
+}
+
+.slideshow-arrow--next {
+  right: clamp(12px, 2.2vw, 32px);
+}
+
+.slideshow-arrow svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+}
+
+/* Bottom Minimal Pagination Bar */
+.slideshow-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(18px, 3.6vh, 36px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 20px;
+}
+
+.slideshow-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slideshow-dot {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.slideshow-dot::before {
+  content: "";
+  width: 100%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  transition: background-color 260ms ease, height 260ms ease;
+}
+
+.slideshow-dot:hover::before {
+  background: rgba(255, 255, 255, 0.48);
+}
+
+.slideshow-dot:focus-visible {
+  outline: 2px solid rgba(130, 224, 155, 0.85);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.slideshow-dot-fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+  width: 100%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.92), #9ff7b5);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.slideshow-dot.is-active::before {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.slideshow-dot.is-active .slideshow-dot-fill {
+  height: 3px;
+  opacity: 1;
+}
+
+/* Pause / Play minimal toggle */
+.slideshow-pause-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 11, 15, 0.36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.slideshow-pause-btn:hover {
+  background: rgba(14, 19, 25, 0.68);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+}
+
+.slideshow-pause-btn:focus-visible {
+  outline: 2px solid rgba(130, 224, 155, 0.85);
+  outline-offset: 2px;
+}
+
+.slideshow-pause-btn svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+/* Responsive Image Positioning (Tablet & Mobile) */
+@media (max-width: 1024px) {
+  .slideshow-img {
+    object-position: var(--pos-tablet, var(--pos-desktop, 50% 50%));
+  }
+}
+
+@media (max-width: 767px) {
+  .slideshow-img {
+    object-position: var(--pos-mobile, 50% 50%);
+  }
+
+  .slideshow-atmosphere {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(6, 9, 12, 0.65) 0%,
+        rgba(6, 9, 12, 0.18) 32%,
+        rgba(6, 9, 12, 0.34) 58%,
+        rgba(6, 9, 12, 0.86) 100%
+      );
+  }
+
+  .slideshow-arrow {
+    display: none;
+  }
+
+  .slideshow-dot {
+    width: 28px;
+  }
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .slideshow-slide {
+    transition-duration: 600ms;
+  }
+
+  .slideshow-slide.is-active .slideshow-img,
+  .slideshow-slide.is-exiting .slideshow-img {
+    animation: none !important;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .slideshow-particles {
+    display: none;
+  }
+}
