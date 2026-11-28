@@ -4,7 +4,7 @@
  * individual asset timeouts, and a smooth Minecraft-style fade transition.
  */
 const CRITICAL_IMAGES = [
-  'public/assets/blockopedia-forest-bg.png',
+  'assets/images/blockopedia-forest-bg.png',
   'assets/slides/01-bamboo-sanctuary.webp',
   'assets/images/minecraft-logo.png',
   'assets/images/ronak-avatar.png',
