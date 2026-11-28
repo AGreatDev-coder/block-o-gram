@@ -9,7 +9,7 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 14;
+  z-index: 25;
   pointer-events: none;
   user-select: none;
   overflow: hidden;

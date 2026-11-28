@@ -4,10 +4,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /**
  * AllayCompanion
  * Custom 3D Minecraft Allay companion with:
- * - Custom GLB model (separate HeadPivot, BodyGroup, TorsoMesh, Arms, Stepped Wings)
- * - Autonomous screen-space exploration with smooth acceleration/deceleration
- * - Dynamic protected UI region avoidance (never covers buttons, nav, inputs, cards)
- * - Reusable floating Minecraft item pickup system (Diamond, Emerald, Gold, Iron, Redstone, Lapis, Amethyst)
+ * - Shared landing-page coordinate system spanning Hero, CTA, and Overview sections
+ * - Curved, non-repetitive organic flight trajectories with smooth acceleration/deceleration
+ * - Dynamic protected UI region avoidance (protects buttons, links, inputs, text, cards)
+ * - Reusable floating Minecraft item pickup system
  * - Cursor & touch proximity curiosity + Double-click / Double-tap jump with wing flap & particles
  * - Pooled particle system and visibility-aware 60 FPS loop
  */
@@ -22,6 +22,7 @@ const ITEM_TYPES = [
   { id: 'amethyst', src: null, color: 0xc26bff },
 ];
 
+// Protect actual interactive elements, headings, text blocks, and cards — NOT giant section wrappers
 const PROTECTED_SELECTOR = [
   'button',
   'a',
@@ -32,8 +33,11 @@ const PROTECTED_SELECTOR = [
   '[role="dialog"]',
   '[role="button"]',
   '.mc-header',
-  '.blockopedia-center',
-  '.hero-scroll-cta-wrap',
+  '.blockopedia-title',
+  '.blockopedia-tagline',
+  '.blockopedia-enter-btn',
+  '.hero-scroll-cta',
+  '.overview-intro',
   '.overview-card',
   '.about-modal-card',
   '.recipe-modal-card',
@@ -79,16 +83,23 @@ export class AllayCompanion {
     this.rafId = null;
     this.lastTime = 0;
 
-    // Viewport & world projection metrics
+    // Viewport & full-page coordinate metrics
     this.vw = window.innerWidth || 1280;
     this.vh = window.innerHeight || 720;
+    this.docW = this.vw;
+    this.docH = Math.max(this.vh, document.documentElement.scrollHeight || this.vh);
     this.worldWidth = 10;
     this.worldHeight = 6;
 
-    // Movement controller state (screen pixels)
+    // Shared landing-page coordinates (pageX, pageY across Hero + CTA + Overview)
     this.pos = { x: this.vw * 0.82, y: this.vh * 0.42 };
     this.vel = { x: 0, y: 0 };
-    this.target = { x: this.vw * 0.78, y: this.vh * 0.36 };
+    this.target = { x: this.vw * 0.76, y: this.vh * 0.56 };
+    this.segmentStart = { x: this.pos.x, y: this.pos.y };
+    this.curveSign = 1;
+    this.curveStrength = 0.45;
+    this.wanderSeed = Math.random() * 100;
+
     this.state = 'EXPLORE'; // 'EXPLORE' | 'HOVER' | 'CURIOUS' | 'SEEK_ITEM' | 'CELEBRATE'
     this.stateTimer = 0;
     this.hoverDuration = 0;
@@ -100,9 +111,8 @@ export class AllayCompanion {
     this.isJumping = false;
     this.wingBoost = 0;
 
-    // Celebration & curiosity
+    // Celebration
     this.celebrateSpin = 0;
-    this.curiousTilt = 0;
 
     // Body / head orientation
     this.bodyYaw = -0.3;
@@ -111,12 +121,12 @@ export class AllayCompanion {
     this.headYaw = 0;
     this.headPitch = 0;
 
-    // Pointer / touch tracking
-    this.pointer = { x: -9999, y: -9999, active: false, lastMoveAt: 0 };
+    // Pointer / touch tracking (stored in page coordinates)
+    this.pointer = { clientX: -9999, clientY: -9999, active: false, lastMoveAt: 0 };
     this.lastTapTime = 0;
     this.lastTapPos = { x: 0, y: 0 };
 
-    // Protected UI regions cache
+    // Protected UI regions cache (stored in page coordinates)
     this.protectedRects = [];
     this.rectsDirty = true;
     this.lastRectScanAt = 0;
@@ -132,11 +142,11 @@ export class AllayCompanion {
     this.cyanLight = null;
     this.shadowMesh = null;
 
-    // Item pickup pool
+    // Item pickup pool (page coordinates)
     this.itemGroup = null;
     this.itemTextures = new Map();
-    this.activeItem = null; // { mesh, type, x, y, age, scale }
-    this.nextItemSpawnAt = 3.2;
+    this.activeItem = null; // { type, x, y, age, scale }
+    this.nextItemSpawnAt = 2.8;
 
     // Pooled particle system (pre-allocated buffer, zero GC)
     this.maxParticles = 90;
@@ -147,7 +157,6 @@ export class AllayCompanion {
     this.particlePoints = null;
     this.ambientSparkleTimer = 0;
 
-    // Reusable temp objects
     this._tmpColor = new THREE.Color();
 
     this._initRenderer();
@@ -189,7 +198,6 @@ export class AllayCompanion {
     this.camera.position.set(0, 0, this.camZ);
     this._updateWorldMetrics();
 
-    // Minecraft-inspired soft lighting + subtle cyan aura
     const hemi = new THREE.HemisphereLight(0xd9faff, 0x1e4e68, 1.35);
     this.scene.add(hemi);
 
@@ -204,11 +212,9 @@ export class AllayCompanion {
     this.cyanLight = new THREE.PointLight(0x4bf0ff, 1.2, 4.5, 2);
     this.scene.add(this.cyanLight);
 
-    // Root container for Allay
     this.allayRoot = new THREE.Group();
     this.scene.add(this.allayRoot);
 
-    // Soft ambient shadow disc beneath Allay
     const shadowCanvas = document.createElement('canvas');
     shadowCanvas.width = 64;
     shadowCanvas.height = 64;
@@ -235,9 +241,18 @@ export class AllayCompanion {
     this.worldWidth = this.worldHeight * (this.vw / Math.max(1, this.vh));
   }
 
-  _pxToWorld(px, py) {
-    const nx = px / Math.max(1, this.vw) - 0.5;
-    const ny = 0.5 - py / Math.max(1, this.vh);
+  _pageToScreen(pageX, pageY) {
+    return {
+      x: pageX - (window.scrollX || 0),
+      y: pageY - (window.scrollY || 0),
+    };
+  }
+
+  _pageToWorld(pageX, pageY) {
+    const sx = pageX - (window.scrollX || 0);
+    const sy = pageY - (window.scrollY || 0);
+    const nx = sx / Math.max(1, this.vw) - 0.5;
+    const ny = 0.5 - sy / Math.max(1, this.vh);
     return {
       x: nx * this.worldWidth,
       y: ny * this.worldHeight,
@@ -263,7 +278,6 @@ export class AllayCompanion {
       this.particlePositions[i * 3 + 2] = -999;
     }
 
-    // Crisp square pixel particle sprite
     const pCanvas = document.createElement('canvas');
     pCanvas.width = 8;
     pCanvas.height = 8;
@@ -332,7 +346,6 @@ export class AllayCompanion {
       this.itemTextures.set(item.id, tex);
     }
 
-    // Reusable 3D item slab + glow aura
     this.itemGroup = new THREE.Group();
     this.itemGroup.visible = false;
 
@@ -343,13 +356,11 @@ export class AllayCompanion {
       metalness: 0.1,
       side: THREE.DoubleSide,
     });
-    const itemMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.055), itemMat);
-    this.itemMesh = itemMesh;
-    this.itemGroup.add(itemMesh);
+    this.itemMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.055), itemMat);
+    this.itemGroup.add(this.itemMesh);
 
-    const itemLight = new THREE.PointLight(0xffffff, 0.65, 2.2, 2);
-    this.itemLight = itemLight;
-    this.itemGroup.add(itemLight);
+    this.itemLight = new THREE.PointLight(0xffffff, 0.65, 2.2, 2);
+    this.itemGroup.add(this.itemLight);
 
     this.scene.add(this.itemGroup);
   }
@@ -361,8 +372,6 @@ export class AllayCompanion {
       (gltf) => {
         if (this.isDestroyed) return;
         const model = gltf.scene;
-
-        // Scale to balanced companion size (smaller on mobile)
         const baseScale = this.vw < 768 ? 1.15 : 1.45;
         model.scale.setScalar(baseScale);
 
@@ -401,6 +410,8 @@ export class AllayCompanion {
     this._onResize = () => {
       this.vw = window.innerWidth || 1280;
       this.vh = window.innerHeight || 720;
+      this.docW = this.vw;
+      this.docH = Math.max(this.vh, document.documentElement.scrollHeight || this.vh);
       this.camera.aspect = this.vw / Math.max(1, this.vh);
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(this.vw, this.vh);
@@ -413,12 +424,13 @@ export class AllayCompanion {
     };
 
     this._onScroll = () => {
+      // Do NOT reset Allay position on scroll; just refresh protected page-space rects
       this.rectsDirty = true;
     };
 
     this._onPointerMove = (e) => {
-      this.pointer.x = e.clientX;
-      this.pointer.y = e.clientY;
+      this.pointer.clientX = e.clientX;
+      this.pointer.clientY = e.clientY;
       this.pointer.active = true;
       this.pointer.lastMoveAt = performance.now();
     };
@@ -454,9 +466,8 @@ export class AllayCompanion {
         this.lastTapTime = now;
         this.lastTapPos.x = touch.clientX;
         this.lastTapPos.y = touch.clientY;
-        // Brief touch curiosity look
-        this.pointer.x = touch.clientX;
-        this.pointer.y = touch.clientY;
+        this.pointer.clientX = touch.clientX;
+        this.pointer.clientY = touch.clientY;
         this.pointer.active = true;
         this.pointer.lastMoveAt = now;
       }
@@ -485,9 +496,10 @@ export class AllayCompanion {
   }
 
   _isHitOnAllay(clientX, clientY) {
-    const hitRadius = this.vw < 768 ? 58 : 72;
-    const dx = clientX - this.pos.x;
-    const dy = clientY - (this.pos.y - this.jumpOffsetPx);
+    const hitRadius = this.vw < 768 ? 58 : 74;
+    const scr = this._pageToScreen(this.pos.x, this.pos.y - this.jumpOffsetPx);
+    const dx = clientX - scr.x;
+    const dy = clientY - scr.y;
     return dx * dx + dy * dy <= hitRadius * hitRadius;
   }
 
@@ -495,7 +507,7 @@ export class AllayCompanion {
     this.isJumping = true;
     this.jumpVelPx = 310;
     this.wingBoost = 1.0;
-    const w = this._pxToWorld(this.pos.x, this.pos.y - this.jumpOffsetPx);
+    const w = this._pageToWorld(this.pos.x, this.pos.y - this.jumpOffsetPx);
     this._spawnParticleBurst(w.x, w.y, 0.1, 18, [0x66ffff, 0x26b6e8, 0x99ffff, 0x1a75ff]);
   }
 
@@ -503,7 +515,12 @@ export class AllayCompanion {
     const now = performance.now();
     this.lastRectScanAt = now;
     this.rectsDirty = false;
-    const margin = this.vw < 768 ? 16 : 24;
+    this.docW = this.vw;
+    this.docH = Math.max(this.vh, document.documentElement.scrollHeight || this.vh);
+
+    const scrollX = window.scrollX || 0;
+    const scrollY = window.scrollY || 0;
+    const margin = this.vw < 768 ? 14 : 20;
     const nodes = document.querySelectorAll(PROTECTED_SELECTOR);
     const rects = [];
 
@@ -512,59 +529,98 @@ export class AllayCompanion {
       if (el.hidden || el.getAttribute('aria-hidden') === 'true') continue;
       const r = el.getBoundingClientRect();
       if (r.width < 4 || r.height < 4) continue;
-      if (r.bottom < 0 || r.top > this.vh || r.right < 0 || r.left > this.vw) continue;
-      // Ignore full-screen wrappers if any
-      if (r.width > this.vw * 0.9 && r.height > this.vh * 0.9) continue;
+      if (r.width > this.vw * 0.88 && r.height > this.vh * 0.88) continue;
 
       rects.push({
-        left: r.left - margin,
-        top: r.top - margin,
-        right: r.right + margin,
-        bottom: r.bottom + margin,
+        left: r.left + scrollX - margin,
+        top: r.top + scrollY - margin,
+        right: r.right + scrollX + margin,
+        bottom: r.bottom + scrollY + margin,
       });
     }
     this.protectedRects = rects;
   }
 
-  _isPointSafe(x, y, radius = 36) {
-    const padX = radius + 12;
-    const padY = radius + 12;
-    if (x < padX || x > this.vw - padX || y < padY + 48 || y > this.vh - padY) {
+  _isPointSafe(pageX, pageY, radius = 34) {
+    const padX = radius + 14;
+    if (pageX < padX || pageX > this.docW - padX || pageY < 76 || pageY > this.docH - 56) {
       return false;
     }
     for (let i = 0; i < this.protectedRects.length; i++) {
       const r = this.protectedRects[i];
-      if (x + radius > r.left && x - radius < r.right && y + radius > r.top && y - radius < r.bottom) {
+      if (
+        pageX + radius > r.left &&
+        pageX - radius < r.right &&
+        pageY + radius > r.top &&
+        pageY - radius < r.bottom
+      ) {
         return false;
       }
     }
     return true;
   }
 
-  _pickSafePoint(radius = 40) {
-    for (let attempt = 0; attempt < 28; attempt++) {
-      const x = 60 + Math.random() * Math.max(40, this.vw - 120);
-      const y = 84 + Math.random() * Math.max(40, this.vh - 150);
+  _getExplorationBounds() {
+    // Shared landing-page exploration spanning BOTH Hero and CTA/Overview sections.
+    // Biases toward the visible viewport + adjacent section boundary so the Allay
+    // actively crosses between Hero and CTA/Overview without disappearing off-screen for long.
+    const sy = window.scrollY || 0;
+    const minY = Math.max(82, sy - this.vh * 0.15);
+    const maxY = Math.min(this.docH - 64, sy + this.vh * 1.25);
+    return {
+      minX: 54,
+      maxX: Math.max(64, this.docW - 54),
+      minY,
+      maxY: Math.max(minY + 80, maxY),
+    };
+  }
+
+  _pickSafePoint(radius = 36) {
+    const bounds = this._getExplorationBounds();
+    for (let attempt = 0; attempt < 34; attempt++) {
+      const x = bounds.minX + Math.random() * (bounds.maxX - bounds.minX);
+      const y = bounds.minY + Math.random() * (bounds.maxY - bounds.minY);
       if (this._isPointSafe(x, y, radius)) {
         return { x, y };
       }
     }
-    // Fallback: upper corners outside header
+    // Fallback across safe Hero/CTA margins
     return {
-      x: Math.random() > 0.5 ? Math.max(70, this.vw * 0.14) : Math.min(this.vw - 70, this.vw * 0.86),
-      y: Math.min(this.vh - 80, Math.max(110, this.vh * 0.28)),
+      x: Math.random() > 0.5 ? Math.max(64, this.docW * 0.14) : Math.min(this.docW - 64, this.docW * 0.86),
+      y: THREE.MathUtils.clamp((window.scrollY || 0) + this.vh * (0.25 + Math.random() * 0.55), 90, this.docH - 70),
     };
   }
 
+  _setNextWaypoint(pt) {
+    this.segmentStart.x = this.pos.x;
+    this.segmentStart.y = this.pos.y;
+    this.target.x = pt.x;
+    this.target.y = pt.y;
+    this.curveSign = Math.random() > 0.5 ? 1 : -1;
+    this.curveStrength = 0.25 + Math.random() * 0.45;
+  }
+
   _placeInSafeStart() {
-    const start = this._pickSafePoint(42);
+    const start = this._pickSafePoint(38);
     this.pos.x = start.x;
     this.pos.y = start.y;
-    this.target = this._pickSafePoint(42);
+    this._setNextWaypoint(this._pickSafePoint(38));
   }
 
   _spawnItem() {
-    const pt = this._pickSafePoint(36);
+    const sy = window.scrollY || 0;
+    // Spawn items in visible Hero or CTA/Overview empty areas so the player can see Allay collect them
+    let pt = null;
+    for (let attempt = 0; attempt < 28; attempt++) {
+      const x = 64 + Math.random() * Math.max(40, this.vw - 128);
+      const y = sy + 88 + Math.random() * Math.max(40, this.vh - 156);
+      if (this._isPointSafe(x, y, 32)) {
+        pt = { x, y };
+        break;
+      }
+    }
+    if (!pt) pt = this._pickSafePoint(32);
+
     const type = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
     const tex = this.itemTextures.get(type.id);
     this.itemMesh.material.map = tex;
@@ -579,13 +635,13 @@ export class AllayCompanion {
       scale: 0.01,
     };
     this.itemGroup.visible = true;
-    const w = this._pxToWorld(pt.x, pt.y);
+    const w = this._pageToWorld(pt.x, pt.y);
     this.itemGroup.position.set(w.x, w.y, 0);
   }
 
   _collectActiveItem() {
     if (!this.activeItem) return;
-    const w = this._pxToWorld(this.activeItem.x, this.activeItem.y);
+    const w = this._pageToWorld(this.activeItem.x, this.activeItem.y);
     this._spawnParticleBurst(w.x, w.y, 0.1, 20, [
       this.activeItem.type.color,
       0x66ffff,
@@ -593,9 +649,8 @@ export class AllayCompanion {
     ]);
     this.activeItem = null;
     this.itemGroup.visible = false;
-    this.nextItemSpawnAt = 6.5 + Math.random() * 5.5;
+    this.nextItemSpawnAt = 6.0 + Math.random() * 5.0;
 
-    // Celebration state
     this.state = 'CELEBRATE';
     this.stateTimer = 0;
     this.celebrateSpin = Math.PI * 2;
@@ -603,7 +658,7 @@ export class AllayCompanion {
   }
 
   _applyProtectedRepulsion(dt) {
-    const radius = this.vw < 768 ? 34 : 44;
+    const radius = this.vw < 768 ? 30 : 38;
     let pushed = false;
 
     for (let i = 0; i < this.protectedRects.length; i++) {
@@ -623,7 +678,6 @@ export class AllayCompanion {
           nx = dx / dist;
           ny = dy / dist;
         } else {
-          // Inside rect: push toward nearest edge
           const dLeft = Math.abs(this.pos.x - r.left);
           const dRight = Math.abs(r.right - this.pos.x);
           const dTop = Math.abs(this.pos.y - r.top);
@@ -634,37 +688,36 @@ export class AllayCompanion {
           else if (m === dTop) ny = -1;
           else ny = 1;
         }
-        const pushForce = (radius - dist) * 14;
+        const pushForce = (radius - dist) * 15;
         this.vel.x += nx * pushForce * dt;
         this.vel.y += ny * pushForce * dt;
-        this.pos.x += nx * Math.max(0, radius - dist) * 0.35;
-        this.pos.y += ny * Math.max(0, radius - dist) * 0.35;
+        this.pos.x += nx * Math.max(0, radius - dist) * 0.38;
+        this.pos.y += ny * Math.max(0, radius - dist) * 0.38;
       }
     }
 
     if (pushed) {
       this.blockedTimer += dt;
-      if (this.blockedTimer > 0.3) {
-        this.target = this._pickSafePoint(42);
+      if (this.blockedTimer > 0.28) {
+        this._setNextWaypoint(this._pickSafePoint(36));
         this.blockedTimer = 0;
       }
     } else {
       this.blockedTimer = Math.max(0, this.blockedTimer - dt * 2);
     }
 
-    // Clamp to viewport bounds
-    const pad = 42;
-    this.pos.x = THREE.MathUtils.clamp(this.pos.x, pad, Math.max(pad, this.vw - pad));
-    this.pos.y = THREE.MathUtils.clamp(this.pos.y, 78, Math.max(82, this.vh - pad));
+    // Clamp to full landing-page bounds (NOT Hero-only bounds)
+    this.pos.x = THREE.MathUtils.clamp(this.pos.x, 42, Math.max(46, this.docW - 42));
+    this.pos.y = THREE.MathUtils.clamp(this.pos.y, 76, Math.max(84, this.docH - 54));
   }
 
   _updateMovement(dt, elapsed) {
     const now = performance.now();
-    if (this.rectsDirty || now - this.lastRectScanAt > 420) {
+    if (this.rectsDirty || now - this.lastRectScanAt > 400) {
       this._scanProtectedRects();
     }
 
-    // Item spawning
+    // Item spawning & floating update
     if (!this.activeItem) {
       this.nextItemSpawnAt -= dt;
       if (this.nextItemSpawnAt <= 0) {
@@ -673,25 +726,26 @@ export class AllayCompanion {
     } else {
       this.activeItem.age += dt;
       this.activeItem.scale = THREE.MathUtils.lerp(this.activeItem.scale, 1, 1 - Math.exp(-8 * dt));
-      const w = this._pxToWorld(this.activeItem.x, this.activeItem.y);
+      const w = this._pageToWorld(this.activeItem.x, this.activeItem.y);
       this.itemGroup.position.set(w.x, w.y + Math.sin(elapsed * 3.2) * 0.08, 0);
       this.itemGroup.scale.setScalar(this.activeItem.scale);
       this.itemMesh.rotation.y = elapsed * 2.2;
     }
 
-    // Check cursor curiosity
-    const pointerFresh = this.pointer.active && now - this.pointer.lastMoveAt < 2600;
-    const pDx = this.pointer.x - this.pos.x;
-    const pDy = this.pointer.y - this.pos.y;
+    const pointerPageX = this.pointer.clientX + (window.scrollX || 0);
+    const pointerPageY = this.pointer.clientY + (window.scrollY || 0);
+    const pointerFresh = this.pointer.active && now - this.pointer.lastMoveAt < 2500;
+    const pDx = pointerPageX - this.pos.x;
+    const pDy = pointerPageY - this.pos.y;
     const pDist = Math.hypot(pDx, pDy);
 
-    // State transitions
+    // State machine
     this.stateTimer += dt;
     if (this.state === 'CELEBRATE') {
       if (this.stateTimer > 0.78) {
         this.state = 'EXPLORE';
         this.stateTimer = 0;
-        this.target = this._pickSafePoint(42);
+        this._setNextWaypoint(this._pickSafePoint(36));
       }
     } else if (this.activeItem && this.activeItem.age > 0.35) {
       this.state = 'SEEK_ITEM';
@@ -702,71 +756,82 @@ export class AllayCompanion {
     } else if (this.state === 'CURIOUS') {
       this.state = 'EXPLORE';
       this.stateTimer = 0;
-      this.target = this._pickSafePoint(42);
+      this._setNextWaypoint(this._pickSafePoint(36));
     }
 
-    // Desired velocity per state
     let desiredVx = 0;
     let desiredVy = 0;
-    let maxSpeed = 135;
 
     if (this.state === 'EXPLORE') {
       const dx = this.target.x - this.pos.x;
       const dy = this.target.y - this.pos.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < 26) {
+
+      if (dist < 30 || this.stateTimer > 7.5) {
         this.state = 'HOVER';
         this.stateTimer = 0;
-        this.hoverDuration = 1.1 + Math.random() * 1.5;
+        this.hoverDuration = 0.9 + Math.random() * 1.4;
       } else {
-        const speed = Math.min(maxSpeed, Math.max(48, dist * 1.4));
-        desiredVx = (dx / dist) * speed;
-        desiredVy = (dy / dist) * speed;
+        const totalDist = Math.max(40, Math.hypot(this.target.x - this.segmentStart.x, this.target.y - this.segmentStart.y));
+        const progress = THREE.MathUtils.clamp(1 - dist / totalDist, 0, 1);
+
+        // Smooth ease-in-out speed profile
+        const speed = THREE.MathUtils.clamp(68 + Math.sin(progress * Math.PI) * 92, 56, 165);
+        const dirX = dx / dist;
+        const dirY = dy / dist;
+
+        // Perpendicular curved arc + multi-frequency organic weave
+        const perpX = -dirY * this.curveSign;
+        const perpY = dirX * this.curveSign;
+        const arcFactor = Math.sin(progress * Math.PI) * this.curveStrength;
+        const weave = Math.sin(elapsed * 1.35 + this.wanderSeed) * 22;
+
+        desiredVx = dirX * speed + perpX * (speed * arcFactor + weave);
+        desiredVy = dirY * speed + perpY * (speed * arcFactor + weave);
       }
     } else if (this.state === 'HOVER') {
-      desiredVx = Math.sin(elapsed * 1.3) * 14;
-      desiredVy = Math.cos(elapsed * 1.7) * 10;
+      desiredVx = Math.sin(elapsed * 1.4 + this.wanderSeed) * 18;
+      desiredVy = Math.cos(elapsed * 1.8 + this.wanderSeed) * 13;
       if (this.stateTimer >= this.hoverDuration) {
         this.state = 'EXPLORE';
         this.stateTimer = 0;
-        this.target = this._pickSafePoint(42);
+        this._setNextWaypoint(this._pickSafePoint(36));
       }
     } else if (this.state === 'CURIOUS') {
-      // Gently drift closer to cursor, stopping ~95px away if safe
-      if (pDist > 98) {
-        const approachX = this.pointer.x - (pDx / pDist) * 92;
-        const approachY = this.pointer.y - (pDy / pDist) * 92;
-        if (this._isPointSafe(approachX, approachY, 34)) {
-          desiredVx = (approachX - this.pos.x) * 1.3;
-          desiredVy = (approachY - this.pos.y) * 1.3;
+      if (pDist > 96) {
+        const approachX = pointerPageX - (pDx / pDist) * 90;
+        const approachY = pointerPageY - (pDy / pDist) * 90;
+        if (this._isPointSafe(approachX, approachY, 32)) {
+          desiredVx = (approachX - this.pos.x) * 1.35;
+          desiredVy = (approachY - this.pos.y) * 1.35;
         }
       }
     } else if (this.state === 'SEEK_ITEM' && this.activeItem) {
-      maxSpeed = 210;
       const dx = this.activeItem.x - this.pos.x;
       const dy = this.activeItem.y - this.pos.y;
       const dist = Math.hypot(dx, dy);
       if (dist < 28) {
         this._collectActiveItem();
       } else {
-        const speed = Math.min(maxSpeed, Math.max(95, dist * 2.1));
-        desiredVx = (dx / dist) * speed;
-        desiredVy = (dy / dist) * speed;
+        const speed = Math.min(215, Math.max(96, dist * 2.1));
+        const dirX = dx / dist;
+        const dirY = dy / dist;
+        // Subtle swooping curve toward item
+        const swoop = Math.sin(elapsed * 2.6) * 24;
+        desiredVx = dirX * speed - dirY * swoop;
+        desiredVy = dirY * speed + dirX * swoop;
       }
     }
 
-    // Smooth acceleration/deceleration
-    const accelLerp = 1 - Math.exp(-4.5 * dt);
+    const accelLerp = 1 - Math.exp(-4.2 * dt);
     this.vel.x = THREE.MathUtils.lerp(this.vel.x, desiredVx, accelLerp);
     this.vel.y = THREE.MathUtils.lerp(this.vel.y, desiredVy, accelLerp);
 
     this.pos.x += this.vel.x * dt;
     this.pos.y += this.vel.y * dt;
 
-    // UI Collision & Protected Region Avoidance
     this._applyProtectedRepulsion(dt);
 
-    // Jump physics (independent vertical impulse)
     if (this.isJumping) {
       this.jumpOffsetPx += this.jumpVelPx * dt;
       this.jumpVelPx -= 980 * dt;
@@ -781,23 +846,27 @@ export class AllayCompanion {
   _updateCharacterAnimation(dt, elapsed) {
     if (!this.allayRoot) return;
 
-    // Root world position + gentle idle float
     const floatPx = Math.sin(elapsed * 2.6) * 7;
-    const w = this._pxToWorld(this.pos.x, this.pos.y - this.jumpOffsetPx + floatPx);
+    const scr = this._pageToScreen(this.pos.x, this.pos.y - this.jumpOffsetPx + floatPx);
+    const inView = scr.y > -160 && scr.y < this.vh + 160;
+    this.allayRoot.visible = inView;
+
+    const w = this._pageToWorld(this.pos.x, this.pos.y - this.jumpOffsetPx + floatPx);
     this.allayRoot.position.set(w.x, w.y, 0);
     this.cyanLight.position.set(w.x, w.y + 0.25, 0.8);
 
-    // Shadow reacts to jump height
     if (this.shadowMesh) {
       const jumpRatio = THREE.MathUtils.clamp(this.jumpOffsetPx / 70, 0, 1);
       this.shadowMesh.scale.setScalar(1 - jumpRatio * 0.45);
       this.shadowMesh.position.y = -0.52 - (this.jumpOffsetPx / Math.max(1, this.vh)) * this.worldHeight * 0.5;
     }
 
-    // Body orientation: bank into movement, face direction or cursor
+    const pointerPageX = this.pointer.clientX + (window.scrollX || 0);
+    const pointerPageY = this.pointer.clientY + (window.scrollY || 0);
+
     let targetBodyYaw = THREE.MathUtils.clamp(this.vel.x * 0.0045, -0.58, 0.58);
     if (this.state === 'CURIOUS') {
-      targetBodyYaw = THREE.MathUtils.clamp((this.pointer.x - this.pos.x) * 0.0035, -0.65, 0.65);
+      targetBodyYaw = THREE.MathUtils.clamp((pointerPageX - this.pos.x) * 0.0035, -0.65, 0.65);
     } else if (this.state === 'HOVER') {
       targetBodyYaw = Math.sin(elapsed * 0.9) * 0.28;
     }
@@ -819,12 +888,11 @@ export class AllayCompanion {
       this.bodyGroup.rotation.set(this.bodyPitch, this.bodyYaw, this.bodyRoll);
     }
 
-    // Head gaze tracking (independent of body!)
     let targetHeadYaw = 0;
     let targetHeadPitch = 0;
     if (this.state === 'CURIOUS' || (this.pointer.active && performance.now() - this.pointer.lastMoveAt < 1800)) {
-      const dx = this.pointer.x - this.pos.x;
-      const dy = this.pointer.y - (this.pos.y - this.jumpOffsetPx);
+      const dx = pointerPageX - this.pos.x;
+      const dy = pointerPageY - (this.pos.y - this.jumpOffsetPx);
       targetHeadYaw = THREE.MathUtils.clamp(dx / 240, -0.52, 0.52) - this.bodyYaw * 0.35;
       targetHeadPitch = THREE.MathUtils.clamp(dy / 240, -0.32, 0.32);
     } else if (this.state === 'SEEK_ITEM' && this.activeItem) {
@@ -846,7 +914,6 @@ export class AllayCompanion {
       this.headPivot.rotation.set(this.headPitch, this.headYaw, curiousRoll);
     }
 
-    // Independent Wing Flapping (speeds up during jump / celebrate)
     this.wingBoost = Math.max(0, this.wingBoost - dt * 1.4);
     const flapSpeed = 9.5 + this.wingBoost * 16.0;
     const flapAmp = 0.38 + this.wingBoost * 0.35;
@@ -859,7 +926,6 @@ export class AllayCompanion {
       this.rightWingPivot.rotation.z = -0.12 - flap * 0.25;
     }
 
-    // Subtle Arm Sway
     if (this.leftArmPivot && this.rightArmPivot) {
       const reach = this.state === 'SEEK_ITEM' || this.state === 'CELEBRATE' ? -0.42 : -0.12;
       const sway = Math.sin(elapsed * 3.2) * 0.08;
@@ -867,11 +933,12 @@ export class AllayCompanion {
       this.rightArmPivot.rotation.x = reach - sway;
     }
 
-    // Ambient cyan trail sparkles
-    this.ambientSparkleTimer += dt;
-    if (this.ambientSparkleTimer > 0.24) {
-      this.ambientSparkleTimer = 0;
-      this._spawnParticleBurst(w.x, w.y - 0.1, -0.1, 1, [0x4df4ff, 0x26b6e8]);
+    if (inView) {
+      this.ambientSparkleTimer += dt;
+      if (this.ambientSparkleTimer > 0.24) {
+        this.ambientSparkleTimer = 0;
+        this._spawnParticleBurst(w.x, w.y - 0.1, -0.1, 1, [0x4df4ff, 0x26b6e8]);
+      }
     }
   }
 
