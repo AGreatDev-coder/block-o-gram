@@ -87,7 +87,7 @@ export class MinecraftLoader {
     const tasks = [
       this._preloadFonts(),
       ...CRITICAL_IMAGES.map((src) => this._preloadImage(src)),
-      this._preloadFetch('assets/models/minecraft_allay.glb'),
+      this._preloadFetch('assets/models/custom_allay.glb'),
     ];
 
     const total = tasks.length;

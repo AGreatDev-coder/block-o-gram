@@ -3,203 +3,355 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /**
  * AllayCompanion
- * Optimized interactive 3D Minecraft Allay companion powered by Three.js.
- * Separate control layers:
- *   - Root movement: gentle living float + double-click upward hop
- *   - Body orientation: manual drag + 360° spin + subtle body lean toward cursor
- *   - Head rotation (Head_010): continuous global cursor gaze (±28° yaw, ±16° pitch)
- *   - Idle animation: continuous GLB `Allay_Idle` wing/arm animation
- * Performance: cached bounding rect, zero per-frame allocations, off-screen & hidden pause.
+ * Custom 3D Minecraft Allay companion with:
+ * - Custom GLB model (separate HeadPivot, BodyGroup, TorsoMesh, Arms, Stepped Wings)
+ * - Autonomous screen-space exploration with smooth acceleration/deceleration
+ * - Dynamic protected UI region avoidance (never covers buttons, nav, inputs, cards)
+ * - Reusable floating Minecraft item pickup system (Diamond, Emerald, Gold, Iron, Redstone, Lapis, Amethyst)
+ * - Cursor & touch proximity curiosity + Double-click / Double-tap jump with wing flap & particles
+ * - Pooled particle system and visibility-aware 60 FPS loop
  */
+
+const ITEM_TYPES = [
+  { id: 'diamond', src: 'assets/ores/diamond.png', color: 0x4df4ff },
+  { id: 'emerald', src: 'assets/ores/emerald.png', color: 0x39e56b },
+  { id: 'gold', src: 'assets/ores/gold-ingot.png', color: 0xffd24a },
+  { id: 'iron', src: 'assets/ores/iron-ingot.png', color: 0xd9e1e8 },
+  { id: 'redstone', src: 'assets/ores/redstone.png', color: 0xff3b3b },
+  { id: 'lapis', src: 'assets/ores/lapis-lazuli.png', color: 0x3f6bff },
+  { id: 'amethyst', src: null, color: 0xc26bff },
+];
+
+const PROTECTED_SELECTOR = [
+  'button',
+  'a',
+  'input',
+  'select',
+  'textarea',
+  'nav',
+  '[role="dialog"]',
+  '[role="button"]',
+  '.mc-header',
+  '.blockopedia-center',
+  '.hero-scroll-cta-wrap',
+  '.overview-card',
+  '.about-modal-card',
+  '.recipe-modal-card',
+  '.mc-card',
+].join(',');
+
+function makeAmethystTexture() {
+  const c = document.createElement('canvas');
+  c.width = 16;
+  c.height = 16;
+  const ctx = c.getContext('2d');
+  const px = [
+    [7, 1, '#f7d6ff'], [8, 1, '#e8a8ff'],
+    [6, 2, '#f0bdff'], [7, 2, '#d57eff'], [8, 2, '#b954f2'], [9, 2, '#9a36d6'],
+    [5, 3, '#e8a8ff'], [6, 3, '#c968fa'], [7, 3, '#a844e4'], [8, 3, '#8d2cc8'], [9, 3, '#721ea8'],
+    [5, 4, '#d57eff'], [6, 4, '#b954f2'], [7, 4, '#9a36d6'], [8, 4, '#7d22b8'], [9, 4, '#621794'], [10, 4, '#b954f2'],
+    [4, 5, '#e8a8ff'], [5, 5, '#b954f2'], [6, 5, '#9a36d6'], [7, 5, '#7d22b8'], [8, 5, '#621794'], [9, 5, '#7d22b8'], [10, 5, '#9a36d6'],
+    [4, 6, '#c968fa'], [5, 6, '#9a36d6'], [6, 6, '#7d22b8'], [7, 6, '#621794'], [8, 6, '#7d22b8'], [9, 6, '#9a36d6'], [10, 6, '#50107a'],
+    [5, 7, '#a844e4'], [6, 7, '#7d22b8'], [7, 7, '#50107a'], [8, 7, '#621794'], [9, 7, '#50107a'],
+    [5, 8, '#8d2cc8'], [6, 8, '#621794'], [7, 8, '#50107a'], [8, 8, '#50107a'],
+    [6, 9, '#721ea8'], [7, 9, '#50107a'], [8, 9, '#3e0a62'],
+    [6, 10, '#50107a'], [7, 10, '#3e0a62'],
+  ];
+  for (const [x, y, col] of px) {
+    ctx.fillStyle = col;
+    ctx.fillRect(x, y, 1, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export class AllayCompanion {
-  constructor(containerEl, options = {}) {
-    this.container = containerEl;
+  constructor(container, options = {}) {
+    this.container = container;
     if (!this.container) return;
 
-    this.modelUrl = options.modelUrl ?? 'assets/models/minecraft_allay.glb';
-    this.maxHeadYaw = THREE.MathUtils.degToRad(options.maxHeadYawDeg ?? 28);
-    this.maxHeadPitch = THREE.MathUtils.degToRad(options.maxHeadPitchDeg ?? 16);
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    this.scene = null;
-    this.camera = null;
-    this.renderer = null;
-    this.mixer = null;
-    this.idleAction = null;
-    this.allayPivot = null;
-    this.modelRoot = null;
-    this.headNode = null;
-    this.headBaseQuat = null;
-    this.shadowMesh = null;
-    this.ambientPoints = null;
-    this.burstPoints = null;
-
-    this.clock = new THREE.Clock();
-    this.rafId = null;
+    this.modelUrl = options.modelUrl || 'assets/models/custom_allay.glb';
     this.isDestroyed = false;
-    this.isInViewport = true;
+    this.isPageVisible = !document.hidden;
+    this.rafId = null;
+    this.lastTime = 0;
 
-    // Cached container center in viewport coordinates (updated on scroll/resize)
-    this.cachedCenterX = 0;
-    this.cachedCenterY = 0;
-    this.lastCursorClientX = null;
-    this.lastCursorClientY = null;
+    // Viewport & world projection metrics
+    this.vw = window.innerWidth || 1280;
+    this.vh = window.innerHeight || 720;
+    this.worldWidth = 10;
+    this.worldHeight = 6;
 
-    // Gaze state
-    this.targetHeadYaw = 0;
-    this.targetHeadPitch = 0;
-    this.currentHeadYaw = 0;
-    this.currentHeadPitch = 0;
-    this.bodyLeanYaw = 0;
-    this.bodyLeanPitch = 0;
+    // Movement controller state (screen pixels)
+    this.pos = { x: this.vw * 0.82, y: this.vh * 0.42 };
+    this.vel = { x: 0, y: 0 };
+    this.target = { x: this.vw * 0.78, y: this.vh * 0.36 };
+    this.state = 'EXPLORE'; // 'EXPLORE' | 'HOVER' | 'CURIOUS' | 'SEEK_ITEM' | 'CELEBRATE'
+    this.stateTimer = 0;
+    this.hoverDuration = 0;
+    this.blockedTimer = 0;
 
-    // Manual drag state
-    this.isDragging = false;
-    this.lastPointerX = 0;
-    this.lastPointerY = 0;
-    this.dragYaw = 0;
-    this.dragPitch = 0;
+    // Jump state (orthogonal to movement state)
+    this.jumpOffsetPx = 0;
+    this.jumpVelPx = 0;
+    this.isJumping = false;
+    this.wingBoost = 0;
+
+    // Celebration & curiosity
+    this.celebrateSpin = 0;
+    this.curiousTilt = 0;
+
+    // Body / head orientation
+    this.bodyYaw = -0.3;
+    this.bodyPitch = 0;
+    this.bodyRoll = 0;
+    this.headYaw = 0;
+    this.headPitch = 0;
+
+    // Pointer / touch tracking
+    this.pointer = { x: -9999, y: -9999, active: false, lastMoveAt: 0 };
     this.lastTapTime = 0;
+    this.lastTapPos = { x: 0, y: 0 };
 
-    // Double-click spin reaction
-    this.spinActive = false;
-    this.spinElapsed = 0;
-    this.spinDuration = 0.78;
-    this.burstParticles = [];
+    // Protected UI regions cache
+    this.protectedRects = [];
+    this.rectsDirty = true;
+    this.lastRectScanAt = 0;
 
-    // Reusable math temporaries (zero per-frame allocations)
-    this._tmpEuler = new THREE.Euler(0, 0, 0, 'YXZ');
-    this._tmpWorldDeltaQuat = new THREE.Quaternion();
-    this._tmpParentWorldQuat = new THREE.Quaternion();
-    this._tmpParentWorldInv = new THREE.Quaternion();
-    this._tmpLocalDeltaQuat = new THREE.Quaternion();
+    // Model nodes
+    this.allayRoot = null;
+    this.bodyGroup = null;
+    this.headPivot = null;
+    this.leftArmPivot = null;
+    this.rightArmPivot = null;
+    this.leftWingPivot = null;
+    this.rightWingPivot = null;
+    this.cyanLight = null;
+    this.shadowMesh = null;
 
-    if (!this._initRenderer()) return;
-    this._initLighting();
-    this._initShadowDisc();
-    this._initAmbientParticles();
-    this._updateCachedCenter();
+    // Item pickup pool
+    this.itemGroup = null;
+    this.itemTextures = new Map();
+    this.activeItem = null; // { mesh, type, x, y, age, scale }
+    this.nextItemSpawnAt = 3.2;
+
+    // Pooled particle system (pre-allocated buffer, zero GC)
+    this.maxParticles = 90;
+    this.particles = [];
+    this.particlePositions = new Float32Array(this.maxParticles * 3);
+    this.particleColors = new Float32Array(this.maxParticles * 3);
+    this.particleGeo = null;
+    this.particlePoints = null;
+    this.ambientSparkleTimer = 0;
+
+    // Reusable temp objects
+    this._tmpColor = new THREE.Color();
+
+    this._initRenderer();
+    this._initScene();
+    this._initParticles();
+    this._initItemPool();
     this._bindEvents();
+    this._scanProtectedRects();
+    this._placeInSafeStart();
     this._loadModel();
     this._startLoop();
   }
 
   _initRenderer() {
-    try {
-      const width = this.container.clientWidth || 260;
-      const height = this.container.clientHeight || 290;
+    const isLowPower =
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+      window.innerWidth < 768;
 
-      this.scene = new THREE.Scene();
-      this.camera = new THREE.PerspectiveCamera(34, width / height, 0.05, 50);
-      this.camera.position.set(0, 0.1, 4.4);
+    this.renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: !isLowPower,
+      powerPreference: 'high-performance',
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowPower ? 1.5 : 2));
+    this.renderer.setSize(this.vw, this.vh);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.15;
 
-      const lowPower = (navigator.hardwareConcurrency || 8) <= 4;
-      this.renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: !lowPower,
-        powerPreference: 'high-performance',
-      });
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.35 : 1.85));
-      this.renderer.setSize(width, height, false);
-      this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 1.1;
-
-      this.container.appendChild(this.renderer.domElement);
-      return true;
-    } catch (err) {
-      console.warn('AllayCompanion: WebGL unavailable, skipping 3D companion.', err);
-      this.container.style.display = 'none';
-      return false;
-    }
+    this.container.appendChild(this.renderer.domElement);
   }
 
-  _initLighting() {
-    this.scene.add(new THREE.HemisphereLight(0xd8f7ff, 0x1e2c3d, 1.35));
+  _initScene() {
+    this.scene = new THREE.Scene();
+
+    this.camZ = 12;
+    this.fov = 38;
+    this.camera = new THREE.PerspectiveCamera(this.fov, this.vw / this.vh, 0.1, 50);
+    this.camera.position.set(0, 0, this.camZ);
+    this._updateWorldMetrics();
+
+    // Minecraft-inspired soft lighting + subtle cyan aura
+    const hemi = new THREE.HemisphereLight(0xd9faff, 0x1e4e68, 1.35);
+    this.scene.add(hemi);
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
-    keyLight.position.set(2.5, 3.8, 3.5);
+    keyLight.position.set(4, 7, 8);
     this.scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0x8be2ff, 0.65);
-    fillLight.position.set(-2.6, 0.9, 2.2);
-    this.scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(0x5ef2ff, 0.85);
+    rimLight.position.set(-5, 2, -4);
+    this.scene.add(rimLight);
 
-    const cyanGlow = new THREE.PointLight(0x52e5ff, 1.25, 7);
-    cyanGlow.position.set(0, 0.35, 1.4);
-    this.scene.add(cyanGlow);
-  }
+    this.cyanLight = new THREE.PointLight(0x4bf0ff, 1.2, 4.5, 2);
+    this.scene.add(this.cyanLight);
 
-  _initShadowDisc() {
-    const size = 64;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    const grad = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, size / 2);
-    grad.addColorStop(0, 'rgba(6, 14, 24, 0.42)');
-    grad.addColorStop(0.55, 'rgba(10, 28, 44, 0.16)');
+    // Root container for Allay
+    this.allayRoot = new THREE.Group();
+    this.scene.add(this.allayRoot);
+
+    // Soft ambient shadow disc beneath Allay
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 64;
+    shadowCanvas.height = 64;
+    const sctx = shadowCanvas.getContext('2d');
+    const grad = sctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+    grad.addColorStop(0, 'rgba(15, 45, 65, 0.36)');
+    grad.addColorStop(0.6, 'rgba(30, 140, 180, 0.12)');
     grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
-
-    const tex = new THREE.CanvasTexture(canvas);
-    const geo = new THREE.PlaneGeometry(1.15, 1.15);
-    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
-    this.shadowMesh = new THREE.Mesh(geo, mat);
-    this.shadowMesh.rotation.x = -Math.PI / 2;
-    this.shadowMesh.position.set(0, -0.95, 0);
-    this.scene.add(this.shadowMesh);
+    sctx.fillStyle = grad;
+    sctx.fillRect(0, 0, 64, 64);
+    const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+    this.shadowMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.7, 0.28),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+    );
+    this.shadowMesh.rotation.x = -Math.PI * 0.42;
+    this.shadowMesh.position.y = -0.52;
+    this.allayRoot.add(this.shadowMesh);
   }
 
-  _initAmbientParticles() {
-    const count = 14;
-    const positions = new Float32Array(count * 3);
-    this.ambientMeta = [];
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2;
-      const radius = 0.65 + Math.random() * 0.55;
-      const y = (Math.random() - 0.5) * 1.3;
-      positions[i * 3] = Math.cos(angle) * radius;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = Math.sin(angle) * radius;
-      this.ambientMeta.push({
-        angle,
-        radius,
-        baseY: y,
-        speed: 0.35 + Math.random() * 0.45,
-        bobPhase: Math.random() * Math.PI * 2,
+  _updateWorldMetrics() {
+    const vRad = THREE.MathUtils.degToRad(this.fov);
+    this.worldHeight = 2 * Math.tan(vRad * 0.5) * this.camZ;
+    this.worldWidth = this.worldHeight * (this.vw / Math.max(1, this.vh));
+  }
+
+  _pxToWorld(px, py) {
+    const nx = px / Math.max(1, this.vw) - 0.5;
+    const ny = 0.5 - py / Math.max(1, this.vh);
+    return {
+      x: nx * this.worldWidth,
+      y: ny * this.worldHeight,
+    };
+  }
+
+  _initParticles() {
+    for (let i = 0; i < this.maxParticles; i++) {
+      this.particles.push({
+        active: false,
+        x: 0,
+        y: 0,
+        z: 0,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        life: 0,
+        maxLife: 1,
+        r: 0.3,
+        g: 0.95,
+        b: 1.0,
       });
+      this.particlePositions[i * 3 + 2] = -999;
     }
 
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const mat = new THREE.PointsMaterial({
-      color: 0x7ef3ff,
-      size: 0.055,
-      transparent: true,
-      opacity: 0.72,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    this.ambientPoints = new THREE.Points(geo, mat);
-    this.scene.add(this.ambientPoints);
+    // Crisp square pixel particle sprite
+    const pCanvas = document.createElement('canvas');
+    pCanvas.width = 8;
+    pCanvas.height = 8;
+    const pCtx = pCanvas.getContext('2d');
+    pCtx.fillStyle = '#ffffff';
+    pCtx.fillRect(1, 1, 6, 6);
+    const pTex = new THREE.CanvasTexture(pCanvas);
+    pTex.magFilter = THREE.NearestFilter;
+    pTex.minFilter = THREE.NearestFilter;
 
-    const burstCount = 20;
-    const burstPos = new Float32Array(burstCount * 3);
-    const burstGeo = new THREE.BufferGeometry();
-    burstGeo.setAttribute('position', new THREE.BufferAttribute(burstPos, 3));
-    const burstMat = new THREE.PointsMaterial({
-      color: 0xa6f8ff,
-      size: 0.085,
+    this.particleGeo = new THREE.BufferGeometry();
+    this.particleGeo.setAttribute('position', new THREE.BufferAttribute(this.particlePositions, 3));
+    this.particleGeo.setAttribute('color', new THREE.BufferAttribute(this.particleColors, 3));
+
+    const mat = new THREE.PointsMaterial({
+      size: 0.12,
+      map: pTex,
+      vertexColors: true,
       transparent: true,
-      opacity: 0,
-      blending: THREE.AdditiveBlending,
+      alphaTest: 0.2,
       depthWrite: false,
     });
-    this.burstPoints = new THREE.Points(burstGeo, burstMat);
-    this.burstPoints.visible = false;
-    this.scene.add(this.burstPoints);
+
+    this.particlePoints = new THREE.Points(this.particleGeo, mat);
+    this.particlePoints.frustumCulled = false;
+    this.scene.add(this.particlePoints);
+  }
+
+  _spawnParticleBurst(wx, wy, wz, count, colors) {
+    let spawned = 0;
+    for (let i = 0; i < this.maxParticles && spawned < count; i++) {
+      const p = this.particles[i];
+      if (p.active) continue;
+      p.active = true;
+      p.x = wx + (Math.random() - 0.5) * 0.22;
+      p.y = wy + (Math.random() - 0.5) * 0.22;
+      p.z = wz + (Math.random() - 0.5) * 0.22;
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.7 + Math.random() * 1.9;
+      p.vx = Math.cos(angle) * speed;
+      p.vy = Math.sin(angle) * speed + 0.5;
+      p.vz = (Math.random() - 0.5) * 1.2;
+      p.life = 0;
+      p.maxLife = 0.45 + Math.random() * 0.45;
+      const hex = colors[spawned % colors.length];
+      this._tmpColor.setHex(hex);
+      p.r = this._tmpColor.r;
+      p.g = this._tmpColor.g;
+      p.b = this._tmpColor.b;
+      spawned++;
+    }
+  }
+
+  _initItemPool() {
+    const loader = new THREE.TextureLoader();
+    for (const item of ITEM_TYPES) {
+      let tex;
+      if (item.src) {
+        tex = loader.load(item.src);
+        tex.magFilter = THREE.NearestFilter;
+        tex.minFilter = THREE.NearestFilter;
+        tex.colorSpace = THREE.SRGBColorSpace;
+      } else {
+        tex = makeAmethystTexture();
+      }
+      this.itemTextures.set(item.id, tex);
+    }
+
+    // Reusable 3D item slab + glow aura
+    this.itemGroup = new THREE.Group();
+    this.itemGroup.visible = false;
+
+    const itemMat = new THREE.MeshStandardMaterial({
+      transparent: true,
+      alphaTest: 0.4,
+      roughness: 0.45,
+      metalness: 0.1,
+      side: THREE.DoubleSide,
+    });
+    const itemMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.055), itemMat);
+    this.itemMesh = itemMesh;
+    this.itemGroup.add(itemMesh);
+
+    const itemLight = new THREE.PointLight(0xffffff, 0.65, 2.2, 2);
+    this.itemLight = itemLight;
+    this.itemGroup.add(itemLight);
+
+    this.scene.add(this.itemGroup);
   }
 
   _loadModel() {
@@ -208,441 +360,591 @@ export class AllayCompanion {
       this.modelUrl,
       (gltf) => {
         if (this.isDestroyed) return;
-        const root = gltf.scene;
+        const model = gltf.scene;
 
-        root.traverse((obj) => {
-          if (obj.isMesh) {
-            obj.frustumCulled = false;
+        // Scale to balanced companion size (smaller on mobile)
+        const baseScale = this.vw < 768 ? 1.15 : 1.45;
+        model.scale.setScalar(baseScale);
 
-            if (obj.isSkinnedMesh && obj.geometry) {
-              obj.geometry.computeBoundingBox();
-              const gBox = obj.geometry.boundingBox;
-              const gSize = gBox ? gBox.getSize(new THREE.Vector3()) : null;
-              if (gSize && Math.max(gSize.x, gSize.y, gSize.z) > 10) {
-                const posAttr = obj.geometry.getAttribute('position');
-                for (let i = 0; i < posAttr.count; i++) {
-                  posAttr.setXYZ(
-                    i,
-                    posAttr.getX(i) / 50,
-                    posAttr.getY(i) / 50,
-                    posAttr.getZ(i) / 50
-                  );
-                }
-                posAttr.needsUpdate = true;
-                obj.geometry.computeBoundingBox();
-                obj.geometry.computeBoundingSphere();
-              }
-              obj.skeleton?.update();
+        model.traverse((obj) => {
+          if (obj.isMesh && obj.material) {
+            if (obj.material.map) {
+              obj.material.map.magFilter = THREE.NearestFilter;
+              obj.material.map.minFilter = THREE.NearestFilter;
+              obj.material.map.needsUpdate = true;
             }
-
-            if (obj.material) {
-              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-              mats.forEach((m) => {
-                m.side = THREE.DoubleSide;
-                if (m.transparent) {
-                  m.depthWrite = true;
-                  m.alphaTest = 0.02;
-                }
-                if (m.map) {
-                  m.map.magFilter = THREE.NearestFilter;
-                  m.map.minFilter = THREE.NearestMipmapLinearFilter;
-                  m.map.needsUpdate = true;
-                }
-                m.needsUpdate = true;
-              });
+            if (obj.material.emissiveMap) {
+              obj.material.emissiveMap.magFilter = THREE.NearestFilter;
+              obj.material.emissiveMap.minFilter = THREE.NearestFilter;
+              obj.material.emissiveMap.needsUpdate = true;
             }
           }
         });
 
-        if (gltf.animations && gltf.animations.length > 0) {
-          this.mixer = new THREE.AnimationMixer(root);
-          const idleClip = THREE.AnimationClip.findByName(gltf.animations, 'Allay_Idle') || gltf.animations[0];
-          this.idleAction = this.mixer.clipAction(idleClip);
-          this.idleAction.setLoop(THREE.LoopRepeat, Infinity);
-          this.idleAction.play();
-          this.mixer.update(0);
-        }
+        this.bodyGroup = model.getObjectByName('BodyGroup') || model;
+        this.headPivot = model.getObjectByName('HeadPivot');
+        this.leftArmPivot = model.getObjectByName('LeftArmPivot');
+        this.rightArmPivot = model.getObjectByName('RightArmPivot');
+        this.leftWingPivot = model.getObjectByName('LeftWingPivot');
+        this.rightWingPivot = model.getObjectByName('RightWingPivot');
 
-        root.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(root);
-        const size = box.getSize(new THREE.Vector3());
-        const center = box.getCenter(new THREE.Vector3());
-        const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale = 1.45 / maxDim;
-
-        root.scale.setScalar(scale);
-        root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-
-        const facingGroup = new THREE.Group();
-        facingGroup.rotation.y = -Math.PI / 2;
-        facingGroup.add(root);
-
-        this.allayPivot = new THREE.Group();
-        this.allayPivot.add(facingGroup);
-        this.modelRoot = root;
-
-        this.headNode = root.getObjectByName('Head_010') || null;
-        if (this.headNode) {
-          this.headBaseQuat = this.headNode.quaternion.clone();
-        }
-
-        this.scene.add(this.allayPivot);
-
-        this.allayPivot.updateMatrixWorld(true);
-        const framedBox = new THREE.Box3().setFromObject(this.allayPivot);
-        const sphere = new THREE.Sphere();
-        framedBox.getBoundingSphere(sphere);
-
-        const fovRad = THREE.MathUtils.degToRad(this.camera.fov);
-        const dist = (sphere.radius / Math.sin(fovRad / 2)) * 1.48;
-        this.camera.position.set(0, 0.08, Math.max(3.6, dist));
-        this.camera.lookAt(0, 0, 0);
-
-        if (this.shadowMesh) {
-          this.shadowMesh.position.y = framedBox.min.y - 0.22;
-        }
+        this.allayRoot.add(model);
       },
       undefined,
       (err) => {
-        console.error('AllayCompanion: Failed to load minecraft_allay.glb.', err);
-        this.container.style.display = 'none';
+        console.error('AllayCompanion: Failed to load custom_allay.glb', err);
       }
     );
   }
 
-  _updateCachedCenter() {
-    if (!this.container) return;
-    const rect = this.container.getBoundingClientRect();
-    this.cachedCenterX = rect.left + rect.width * 0.5;
-    this.cachedCenterY = rect.top + rect.height * 0.42;
-  }
-
-  _recomputeGazeFromPointer() {
-    if (this.lastCursorClientX === null || this.lastCursorClientY === null) return;
-    const dx = this.lastCursorClientX - this.cachedCenterX;
-    const dy = this.lastCursorClientY - this.cachedCenterY;
-    const scaleX = Math.max(240, window.innerWidth * 0.45);
-    const scaleY = Math.max(200, window.innerHeight * 0.45);
-    const nx = THREE.MathUtils.clamp(dx / scaleX, -1, 1);
-    const ny = THREE.MathUtils.clamp(dy / scaleY, -1, 1);
-
-    this.targetHeadYaw = nx * this.maxHeadYaw;
-    this.targetHeadPitch = ny * this.maxHeadPitch;
-  }
-
   _bindEvents() {
-    this._onGlobalPointerMove = (e) => {
-      if (this.isDestroyed) return;
-      this.lastCursorClientX = e.clientX;
-      this.lastCursorClientY = e.clientY;
-
-      if (this.isDragging) {
-        const dx = e.clientX - this.lastPointerX;
-        const dy = e.clientY - this.lastPointerY;
-        this.dragYaw += dx * 0.014;
-        this.dragPitch = THREE.MathUtils.clamp(this.dragPitch + dy * 0.009, -0.55, 0.55);
-        this.lastPointerX = e.clientX;
-        this.lastPointerY = e.clientY;
-        return;
+    this._onResize = () => {
+      this.vw = window.innerWidth || 1280;
+      this.vh = window.innerHeight || 720;
+      this.camera.aspect = this.vw / Math.max(1, this.vh);
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(this.vw, this.vh);
+      this._updateWorldMetrics();
+      if (this.allayRoot && this.allayRoot.children.length > 1) {
+        const model = this.allayRoot.children[1];
+        model.scale.setScalar(this.vw < 768 ? 1.15 : 1.45);
       }
-
-      this._recomputeGazeFromPointer();
-    };
-
-    this._onDocumentMouseLeave = () => {
-      this.lastCursorClientX = null;
-      this.lastCursorClientY = null;
-      this.targetHeadYaw = 0;
-      this.targetHeadPitch = 0;
-    };
-
-    this._onPointerDown = (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      this.isDragging = true;
-      this.lastPointerX = e.clientX;
-      this.lastPointerY = e.clientY;
-      this.container.setPointerCapture?.(e.pointerId);
-    };
-
-    this._onPointerUp = (e) => {
-      if (!this.isDragging) return;
-      this.isDragging = false;
-      this.container.releasePointerCapture?.(e.pointerId);
-
-      if (e.pointerType === 'touch') {
-        const now = performance.now();
-        if (now - this.lastTapTime < 320) {
-          this.triggerPlayfulSpin();
-          this.lastTapTime = 0;
-        } else {
-          this.lastTapTime = now;
-        }
-      }
-    };
-
-    this._onDoubleClick = (e) => {
-      e.preventDefault();
-      this.triggerPlayfulSpin();
+      this.rectsDirty = true;
     };
 
     this._onScroll = () => {
-      this._updateCachedCenter();
-      this._recomputeGazeFromPointer();
+      this.rectsDirty = true;
     };
 
-    this._onResize = () => {
-      this._updateCachedCenter();
-      this._recomputeGazeFromPointer();
-      if (!this.renderer || !this.camera || !this.container) return;
-      const w = this.container.clientWidth;
-      const h = this.container.clientHeight;
-      if (w === 0 || h === 0) return;
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w, h, false);
+    this._onPointerMove = (e) => {
+      this.pointer.x = e.clientX;
+      this.pointer.y = e.clientY;
+      this.pointer.active = true;
+      this.pointer.lastMoveAt = performance.now();
+    };
+
+    this._onPointerLeave = () => {
+      this.pointer.active = false;
+    };
+
+    this._onDblClick = (e) => {
+      if (this._isHitOnAllay(e.clientX, e.clientY) && !this._isInteractiveTarget(e.target)) {
+        this._triggerJump();
+      }
+    };
+
+    this._onTouchEnd = (e) => {
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      const touch = e.changedTouches[0];
+      const now = performance.now();
+      const dx = touch.clientX - this.lastTapPos.x;
+      const dy = touch.clientY - this.lastTapPos.y;
+      const withinWindow = now - this.lastTapTime <= 340;
+      const withinDist = dx * dx + dy * dy <= 48 * 48;
+
+      if (
+        withinWindow &&
+        withinDist &&
+        this._isHitOnAllay(touch.clientX, touch.clientY) &&
+        !this._isInteractiveTarget(e.target)
+      ) {
+        this._triggerJump();
+        this.lastTapTime = 0;
+      } else {
+        this.lastTapTime = now;
+        this.lastTapPos.x = touch.clientX;
+        this.lastTapPos.y = touch.clientY;
+        // Brief touch curiosity look
+        this.pointer.x = touch.clientX;
+        this.pointer.y = touch.clientY;
+        this.pointer.active = true;
+        this.pointer.lastMoveAt = now;
+      }
     };
 
     this._onVisibilityChange = () => {
-      if (document.hidden) {
-        this._stopLoop();
-      } else {
-        this.clock.getDelta();
-        this._startLoop();
+      this.isPageVisible = !document.hidden;
+      if (this.isPageVisible) {
+        this.lastTime = performance.now();
+        this.rectsDirty = true;
       }
     };
 
-    this._onContextLost = (e) => {
-      e.preventDefault();
-      this._stopLoop();
-    };
-
-    if ('IntersectionObserver' in window) {
-      this._viewportObserver = new IntersectionObserver(
-        (entries) => {
-          this.isInViewport = entries[0]?.isIntersecting ?? true;
-          if (this.isInViewport && !document.hidden) {
-            this.clock.getDelta();
-            this._startLoop();
-          } else {
-            this._stopLoop();
-          }
-        },
-        { threshold: 0.02 }
-      );
-      this._viewportObserver.observe(this.container);
-    }
-
-    window.addEventListener('pointermove', this._onGlobalPointerMove, { passive: true });
-    document.addEventListener('mouseleave', this._onDocumentMouseLeave);
-    this.container.addEventListener('pointerdown', this._onPointerDown);
-    window.addEventListener('pointerup', this._onPointerUp);
-    window.addEventListener('pointercancel', this._onPointerUp);
-    this.container.addEventListener('dblclick', this._onDoubleClick);
-    window.addEventListener('scroll', this._onScroll, { passive: true });
     window.addEventListener('resize', this._onResize, { passive: true });
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    window.addEventListener('pointermove', this._onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', this._onPointerLeave, { passive: true });
+    window.addEventListener('dblclick', this._onDblClick, { passive: true });
+    window.addEventListener('touchend', this._onTouchEnd, { passive: true });
     document.addEventListener('visibilitychange', this._onVisibilityChange);
-    this.renderer?.domElement.addEventListener('webglcontextlost', this._onContextLost);
   }
 
-  triggerPlayfulSpin() {
-    this.spinActive = true;
-    this.spinElapsed = 0;
+  _isInteractiveTarget(target) {
+    if (!target || typeof target.closest !== 'function') return false;
+    return Boolean(target.closest('button, a, input, select, textarea, [role="button"]'));
+  }
 
-    if (!this.reducedMotion.matches) {
-      this.burstParticles = [];
-      const count = 20;
-      for (let i = 0; i < count; i++) {
-        const theta = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
-        const phi = (Math.random() - 0.5) * 1.1;
-        const speed = 0.85 + Math.random() * 1.15;
-        this.burstParticles.push({
-          x: 0,
-          y: 0.15,
-          z: 0,
-          vx: Math.cos(theta) * Math.cos(phi) * speed,
-          vy: Math.sin(phi) * speed + 0.35,
-          vz: Math.sin(theta) * Math.cos(phi) * speed,
-        });
+  _isHitOnAllay(clientX, clientY) {
+    const hitRadius = this.vw < 768 ? 58 : 72;
+    const dx = clientX - this.pos.x;
+    const dy = clientY - (this.pos.y - this.jumpOffsetPx);
+    return dx * dx + dy * dy <= hitRadius * hitRadius;
+  }
+
+  _triggerJump() {
+    this.isJumping = true;
+    this.jumpVelPx = 310;
+    this.wingBoost = 1.0;
+    const w = this._pxToWorld(this.pos.x, this.pos.y - this.jumpOffsetPx);
+    this._spawnParticleBurst(w.x, w.y, 0.1, 18, [0x66ffff, 0x26b6e8, 0x99ffff, 0x1a75ff]);
+  }
+
+  _scanProtectedRects() {
+    const now = performance.now();
+    this.lastRectScanAt = now;
+    this.rectsDirty = false;
+    const margin = this.vw < 768 ? 16 : 24;
+    const nodes = document.querySelectorAll(PROTECTED_SELECTOR);
+    const rects = [];
+
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (el.hidden || el.getAttribute('aria-hidden') === 'true') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) continue;
+      if (r.bottom < 0 || r.top > this.vh || r.right < 0 || r.left > this.vw) continue;
+      // Ignore full-screen wrappers if any
+      if (r.width > this.vw * 0.9 && r.height > this.vh * 0.9) continue;
+
+      rects.push({
+        left: r.left - margin,
+        top: r.top - margin,
+        right: r.right + margin,
+        bottom: r.bottom + margin,
+      });
+    }
+    this.protectedRects = rects;
+  }
+
+  _isPointSafe(x, y, radius = 36) {
+    const padX = radius + 12;
+    const padY = radius + 12;
+    if (x < padX || x > this.vw - padX || y < padY + 48 || y > this.vh - padY) {
+      return false;
+    }
+    for (let i = 0; i < this.protectedRects.length; i++) {
+      const r = this.protectedRects[i];
+      if (x + radius > r.left && x - radius < r.right && y + radius > r.top && y - radius < r.bottom) {
+        return false;
       }
-      this.burstPoints.visible = true;
-      this.burstPoints.material.opacity = 0.95;
+    }
+    return true;
+  }
+
+  _pickSafePoint(radius = 40) {
+    for (let attempt = 0; attempt < 28; attempt++) {
+      const x = 60 + Math.random() * Math.max(40, this.vw - 120);
+      const y = 84 + Math.random() * Math.max(40, this.vh - 150);
+      if (this._isPointSafe(x, y, radius)) {
+        return { x, y };
+      }
+    }
+    // Fallback: upper corners outside header
+    return {
+      x: Math.random() > 0.5 ? Math.max(70, this.vw * 0.14) : Math.min(this.vw - 70, this.vw * 0.86),
+      y: Math.min(this.vh - 80, Math.max(110, this.vh * 0.28)),
+    };
+  }
+
+  _placeInSafeStart() {
+    const start = this._pickSafePoint(42);
+    this.pos.x = start.x;
+    this.pos.y = start.y;
+    this.target = this._pickSafePoint(42);
+  }
+
+  _spawnItem() {
+    const pt = this._pickSafePoint(36);
+    const type = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
+    const tex = this.itemTextures.get(type.id);
+    this.itemMesh.material.map = tex;
+    this.itemMesh.material.needsUpdate = true;
+    this.itemLight.color.setHex(type.color);
+
+    this.activeItem = {
+      type,
+      x: pt.x,
+      y: pt.y,
+      age: 0,
+      scale: 0.01,
+    };
+    this.itemGroup.visible = true;
+    const w = this._pxToWorld(pt.x, pt.y);
+    this.itemGroup.position.set(w.x, w.y, 0);
+  }
+
+  _collectActiveItem() {
+    if (!this.activeItem) return;
+    const w = this._pxToWorld(this.activeItem.x, this.activeItem.y);
+    this._spawnParticleBurst(w.x, w.y, 0.1, 20, [
+      this.activeItem.type.color,
+      0x66ffff,
+      0xffffff,
+    ]);
+    this.activeItem = null;
+    this.itemGroup.visible = false;
+    this.nextItemSpawnAt = 6.5 + Math.random() * 5.5;
+
+    // Celebration state
+    this.state = 'CELEBRATE';
+    this.stateTimer = 0;
+    this.celebrateSpin = Math.PI * 2;
+    this.wingBoost = 0.85;
+  }
+
+  _applyProtectedRepulsion(dt) {
+    const radius = this.vw < 768 ? 34 : 44;
+    let pushed = false;
+
+    for (let i = 0; i < this.protectedRects.length; i++) {
+      const r = this.protectedRects[i];
+      const closestX = Math.max(r.left, Math.min(this.pos.x, r.right));
+      const closestY = Math.max(r.top, Math.min(this.pos.y, r.bottom));
+      const dx = this.pos.x - closestX;
+      const dy = this.pos.y - closestY;
+      const distSq = dx * dx + dy * dy;
+
+      if (distSq < radius * radius) {
+        pushed = true;
+        const dist = Math.sqrt(distSq);
+        let nx = 0;
+        let ny = 0;
+        if (dist > 0.001) {
+          nx = dx / dist;
+          ny = dy / dist;
+        } else {
+          // Inside rect: push toward nearest edge
+          const dLeft = Math.abs(this.pos.x - r.left);
+          const dRight = Math.abs(r.right - this.pos.x);
+          const dTop = Math.abs(this.pos.y - r.top);
+          const dBottom = Math.abs(r.bottom - this.pos.y);
+          const m = Math.min(dLeft, dRight, dTop, dBottom);
+          if (m === dLeft) nx = -1;
+          else if (m === dRight) nx = 1;
+          else if (m === dTop) ny = -1;
+          else ny = 1;
+        }
+        const pushForce = (radius - dist) * 14;
+        this.vel.x += nx * pushForce * dt;
+        this.vel.y += ny * pushForce * dt;
+        this.pos.x += nx * Math.max(0, radius - dist) * 0.35;
+        this.pos.y += ny * Math.max(0, radius - dist) * 0.35;
+      }
+    }
+
+    if (pushed) {
+      this.blockedTimer += dt;
+      if (this.blockedTimer > 0.3) {
+        this.target = this._pickSafePoint(42);
+        this.blockedTimer = 0;
+      }
+    } else {
+      this.blockedTimer = Math.max(0, this.blockedTimer - dt * 2);
+    }
+
+    // Clamp to viewport bounds
+    const pad = 42;
+    this.pos.x = THREE.MathUtils.clamp(this.pos.x, pad, Math.max(pad, this.vw - pad));
+    this.pos.y = THREE.MathUtils.clamp(this.pos.y, 78, Math.max(82, this.vh - pad));
+  }
+
+  _updateMovement(dt, elapsed) {
+    const now = performance.now();
+    if (this.rectsDirty || now - this.lastRectScanAt > 420) {
+      this._scanProtectedRects();
+    }
+
+    // Item spawning
+    if (!this.activeItem) {
+      this.nextItemSpawnAt -= dt;
+      if (this.nextItemSpawnAt <= 0) {
+        this._spawnItem();
+      }
+    } else {
+      this.activeItem.age += dt;
+      this.activeItem.scale = THREE.MathUtils.lerp(this.activeItem.scale, 1, 1 - Math.exp(-8 * dt));
+      const w = this._pxToWorld(this.activeItem.x, this.activeItem.y);
+      this.itemGroup.position.set(w.x, w.y + Math.sin(elapsed * 3.2) * 0.08, 0);
+      this.itemGroup.scale.setScalar(this.activeItem.scale);
+      this.itemMesh.rotation.y = elapsed * 2.2;
+    }
+
+    // Check cursor curiosity
+    const pointerFresh = this.pointer.active && now - this.pointer.lastMoveAt < 2600;
+    const pDx = this.pointer.x - this.pos.x;
+    const pDy = this.pointer.y - this.pos.y;
+    const pDist = Math.hypot(pDx, pDy);
+
+    // State transitions
+    this.stateTimer += dt;
+    if (this.state === 'CELEBRATE') {
+      if (this.stateTimer > 0.78) {
+        this.state = 'EXPLORE';
+        this.stateTimer = 0;
+        this.target = this._pickSafePoint(42);
+      }
+    } else if (this.activeItem && this.activeItem.age > 0.35) {
+      this.state = 'SEEK_ITEM';
+      this.target.x = this.activeItem.x;
+      this.target.y = this.activeItem.y;
+    } else if (pointerFresh && pDist < 220) {
+      this.state = 'CURIOUS';
+    } else if (this.state === 'CURIOUS') {
+      this.state = 'EXPLORE';
+      this.stateTimer = 0;
+      this.target = this._pickSafePoint(42);
+    }
+
+    // Desired velocity per state
+    let desiredVx = 0;
+    let desiredVy = 0;
+    let maxSpeed = 135;
+
+    if (this.state === 'EXPLORE') {
+      const dx = this.target.x - this.pos.x;
+      const dy = this.target.y - this.pos.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 26) {
+        this.state = 'HOVER';
+        this.stateTimer = 0;
+        this.hoverDuration = 1.1 + Math.random() * 1.5;
+      } else {
+        const speed = Math.min(maxSpeed, Math.max(48, dist * 1.4));
+        desiredVx = (dx / dist) * speed;
+        desiredVy = (dy / dist) * speed;
+      }
+    } else if (this.state === 'HOVER') {
+      desiredVx = Math.sin(elapsed * 1.3) * 14;
+      desiredVy = Math.cos(elapsed * 1.7) * 10;
+      if (this.stateTimer >= this.hoverDuration) {
+        this.state = 'EXPLORE';
+        this.stateTimer = 0;
+        this.target = this._pickSafePoint(42);
+      }
+    } else if (this.state === 'CURIOUS') {
+      // Gently drift closer to cursor, stopping ~95px away if safe
+      if (pDist > 98) {
+        const approachX = this.pointer.x - (pDx / pDist) * 92;
+        const approachY = this.pointer.y - (pDy / pDist) * 92;
+        if (this._isPointSafe(approachX, approachY, 34)) {
+          desiredVx = (approachX - this.pos.x) * 1.3;
+          desiredVy = (approachY - this.pos.y) * 1.3;
+        }
+      }
+    } else if (this.state === 'SEEK_ITEM' && this.activeItem) {
+      maxSpeed = 210;
+      const dx = this.activeItem.x - this.pos.x;
+      const dy = this.activeItem.y - this.pos.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 28) {
+        this._collectActiveItem();
+      } else {
+        const speed = Math.min(maxSpeed, Math.max(95, dist * 2.1));
+        desiredVx = (dx / dist) * speed;
+        desiredVy = (dy / dist) * speed;
+      }
+    }
+
+    // Smooth acceleration/deceleration
+    const accelLerp = 1 - Math.exp(-4.5 * dt);
+    this.vel.x = THREE.MathUtils.lerp(this.vel.x, desiredVx, accelLerp);
+    this.vel.y = THREE.MathUtils.lerp(this.vel.y, desiredVy, accelLerp);
+
+    this.pos.x += this.vel.x * dt;
+    this.pos.y += this.vel.y * dt;
+
+    // UI Collision & Protected Region Avoidance
+    this._applyProtectedRepulsion(dt);
+
+    // Jump physics (independent vertical impulse)
+    if (this.isJumping) {
+      this.jumpOffsetPx += this.jumpVelPx * dt;
+      this.jumpVelPx -= 980 * dt;
+      if (this.jumpOffsetPx <= 0) {
+        this.jumpOffsetPx = 0;
+        this.jumpVelPx = 0;
+        this.isJumping = false;
+      }
+    }
+  }
+
+  _updateCharacterAnimation(dt, elapsed) {
+    if (!this.allayRoot) return;
+
+    // Root world position + gentle idle float
+    const floatPx = Math.sin(elapsed * 2.6) * 7;
+    const w = this._pxToWorld(this.pos.x, this.pos.y - this.jumpOffsetPx + floatPx);
+    this.allayRoot.position.set(w.x, w.y, 0);
+    this.cyanLight.position.set(w.x, w.y + 0.25, 0.8);
+
+    // Shadow reacts to jump height
+    if (this.shadowMesh) {
+      const jumpRatio = THREE.MathUtils.clamp(this.jumpOffsetPx / 70, 0, 1);
+      this.shadowMesh.scale.setScalar(1 - jumpRatio * 0.45);
+      this.shadowMesh.position.y = -0.52 - (this.jumpOffsetPx / Math.max(1, this.vh)) * this.worldHeight * 0.5;
+    }
+
+    // Body orientation: bank into movement, face direction or cursor
+    let targetBodyYaw = THREE.MathUtils.clamp(this.vel.x * 0.0045, -0.58, 0.58);
+    if (this.state === 'CURIOUS') {
+      targetBodyYaw = THREE.MathUtils.clamp((this.pointer.x - this.pos.x) * 0.0035, -0.65, 0.65);
+    } else if (this.state === 'HOVER') {
+      targetBodyYaw = Math.sin(elapsed * 0.9) * 0.28;
+    }
+
+    if (this.celebrateSpin > 0.01) {
+      const step = Math.min(this.celebrateSpin, dt * 11.5);
+      this.celebrateSpin -= step;
+      this.bodyYaw += step;
+    } else {
+      this.bodyYaw = THREE.MathUtils.lerp(this.bodyYaw, targetBodyYaw, 1 - Math.exp(-7 * dt));
+    }
+
+    const targetPitch = THREE.MathUtils.clamp(this.vel.y * 0.0018, -0.22, 0.25);
+    const targetRoll = THREE.MathUtils.clamp(-this.vel.x * 0.0018, -0.22, 0.22);
+    this.bodyPitch = THREE.MathUtils.lerp(this.bodyPitch, targetPitch, 1 - Math.exp(-8 * dt));
+    this.bodyRoll = THREE.MathUtils.lerp(this.bodyRoll, targetRoll, 1 - Math.exp(-8 * dt));
+
+    if (this.bodyGroup) {
+      this.bodyGroup.rotation.set(this.bodyPitch, this.bodyYaw, this.bodyRoll);
+    }
+
+    // Head gaze tracking (independent of body!)
+    let targetHeadYaw = 0;
+    let targetHeadPitch = 0;
+    if (this.state === 'CURIOUS' || (this.pointer.active && performance.now() - this.pointer.lastMoveAt < 1800)) {
+      const dx = this.pointer.x - this.pos.x;
+      const dy = this.pointer.y - (this.pos.y - this.jumpOffsetPx);
+      targetHeadYaw = THREE.MathUtils.clamp(dx / 240, -0.52, 0.52) - this.bodyYaw * 0.35;
+      targetHeadPitch = THREE.MathUtils.clamp(dy / 240, -0.32, 0.32);
+    } else if (this.state === 'SEEK_ITEM' && this.activeItem) {
+      const dx = this.activeItem.x - this.pos.x;
+      const dy = this.activeItem.y - this.pos.y;
+      targetHeadYaw = THREE.MathUtils.clamp(dx / 220, -0.45, 0.45);
+      targetHeadPitch = THREE.MathUtils.clamp(dy / 220, -0.3, 0.3);
+    } else {
+      targetHeadYaw = Math.sin(elapsed * 1.1) * 0.16;
+      targetHeadPitch = Math.cos(elapsed * 1.4) * 0.08;
+    }
+
+    const headLerp = 1 - Math.exp(-10 * dt);
+    this.headYaw = THREE.MathUtils.lerp(this.headYaw, THREE.MathUtils.clamp(targetHeadYaw, -0.58, 0.58), headLerp);
+    this.headPitch = THREE.MathUtils.lerp(this.headPitch, THREE.MathUtils.clamp(targetHeadPitch, -0.36, 0.36), headLerp);
+
+    if (this.headPivot) {
+      const curiousRoll = this.state === 'CURIOUS' ? Math.sin(elapsed * 3.5) * 0.08 : 0;
+      this.headPivot.rotation.set(this.headPitch, this.headYaw, curiousRoll);
+    }
+
+    // Independent Wing Flapping (speeds up during jump / celebrate)
+    this.wingBoost = Math.max(0, this.wingBoost - dt * 1.4);
+    const flapSpeed = 9.5 + this.wingBoost * 16.0;
+    const flapAmp = 0.38 + this.wingBoost * 0.35;
+    const flap = Math.sin(elapsed * flapSpeed) * flapAmp;
+
+    if (this.leftWingPivot && this.rightWingPivot) {
+      this.leftWingPivot.rotation.y = 0.25 + flap;
+      this.leftWingPivot.rotation.z = 0.12 + flap * 0.25;
+      this.rightWingPivot.rotation.y = -0.25 - flap;
+      this.rightWingPivot.rotation.z = -0.12 - flap * 0.25;
+    }
+
+    // Subtle Arm Sway
+    if (this.leftArmPivot && this.rightArmPivot) {
+      const reach = this.state === 'SEEK_ITEM' || this.state === 'CELEBRATE' ? -0.42 : -0.12;
+      const sway = Math.sin(elapsed * 3.2) * 0.08;
+      this.leftArmPivot.rotation.x = reach + sway;
+      this.rightArmPivot.rotation.x = reach - sway;
+    }
+
+    // Ambient cyan trail sparkles
+    this.ambientSparkleTimer += dt;
+    if (this.ambientSparkleTimer > 0.24) {
+      this.ambientSparkleTimer = 0;
+      this._spawnParticleBurst(w.x, w.y - 0.1, -0.1, 1, [0x4df4ff, 0x26b6e8]);
+    }
+  }
+
+  _updateParticles(dt) {
+    let anyChanged = false;
+    for (let i = 0; i < this.maxParticles; i++) {
+      const p = this.particles[i];
+      if (!p.active) continue;
+      anyChanged = true;
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        p.active = false;
+        this.particlePositions[i * 3 + 2] = -999;
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+      p.vy -= 1.4 * dt;
+
+      const fade = 1 - p.life / p.maxLife;
+      this.particlePositions[i * 3] = p.x;
+      this.particlePositions[i * 3 + 1] = p.y;
+      this.particlePositions[i * 3 + 2] = p.z;
+      this.particleColors[i * 3] = p.r * fade;
+      this.particleColors[i * 3 + 1] = p.g * fade;
+      this.particleColors[i * 3 + 2] = p.b * fade;
+    }
+    if (anyChanged) {
+      this.particleGeo.attributes.position.needsUpdate = true;
+      this.particleGeo.attributes.color.needsUpdate = true;
     }
   }
 
   _startLoop() {
-    if (this.isDestroyed || this.rafId || !this.isInViewport) return;
-    const tick = () => {
-      if (this.isDestroyed || !this.isInViewport) {
-        this.rafId = null;
-        return;
-      }
+    this.lastTime = performance.now();
+    const tick = (now) => {
+      if (this.isDestroyed) return;
       this.rafId = requestAnimationFrame(tick);
-      this._update();
-      this.renderer?.render(this.scene, this.camera);
+      if (!this.isPageVisible) return;
+
+      const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+      this.lastTime = now;
+      const elapsed = now * 0.001;
+
+      this._updateMovement(dt, elapsed);
+      this._updateCharacterAnimation(dt, elapsed);
+      this._updateParticles(dt);
+
+      this.renderer.render(this.scene, this.camera);
     };
     this.rafId = requestAnimationFrame(tick);
   }
 
-  _stopLoop() {
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
-  }
-
-  _update() {
-    const dt = Math.min(this.clock.getDelta(), 0.05);
-    const elapsed = this.clock.elapsedTime;
-    const reduced = this.reducedMotion.matches;
-
-    if (this.container.offsetParent === null) return;
-
-    if (this.mixer) {
-      if (this.spinActive && !reduced) {
-        const p = Math.min(1, this.spinElapsed / this.spinDuration);
-        this.mixer.timeScale = 1 + Math.sin(p * Math.PI) * 1.15;
-      } else {
-        this.mixer.timeScale = reduced ? 0.5 : 1.0;
-      }
-      this.mixer.update(dt);
-    }
-
-    if (this.allayPivot) {
-      // Layer 1: Root movement (gentle living float + double-click upward hop)
-      const idleFloat = reduced ? 0 : Math.sin(elapsed * 1.55) * 0.075;
-      let spinYaw = 0;
-      let hopY = 0;
-
-      if (this.spinActive) {
-        this.spinElapsed += dt;
-        const p = Math.min(1, this.spinElapsed / this.spinDuration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        spinYaw = reduced ? 0 : eased * Math.PI * 2;
-        hopY = Math.sin(p * Math.PI) * (reduced ? 0.08 : 0.36);
-
-        if (p >= 1) {
-          this.spinActive = false;
-          this.spinElapsed = 0;
-        }
-      }
-
-      if (!this.isDragging) {
-        const damp = 1 - Math.exp(-4.5 * dt);
-        this.dragYaw = THREE.MathUtils.lerp(this.dragYaw, 0, damp);
-        this.dragPitch = THREE.MathUtils.lerp(this.dragPitch, 0, damp);
-      }
-
-      this.allayPivot.position.x = 0;
-      this.allayPivot.position.y = THREE.MathUtils.lerp(
-        this.allayPivot.position.y,
-        idleFloat + hopY,
-        1 - Math.exp(-9 * dt)
-      );
-
-      // Layer 2: Body orientation (subtle lean toward cursor + manual drag + 360° spin)
-      const leanDamp = 1 - Math.exp(-6 * dt);
-      const allowLean = !this.spinActive && !this.isDragging && !reduced;
-      this.bodyLeanYaw = THREE.MathUtils.lerp(this.bodyLeanYaw, allowLean ? this.targetHeadYaw * 0.28 : 0, leanDamp);
-      this.bodyLeanPitch = THREE.MathUtils.lerp(this.bodyLeanPitch, allowLean ? this.targetHeadPitch * 0.22 : 0, leanDamp);
-
-      const targetYaw = this.bodyLeanYaw + this.dragYaw + spinYaw;
-      const targetPitch = this.bodyLeanPitch + this.dragPitch;
-      const rotDamp = this.isDragging ? 1 - Math.exp(-22 * dt) : 1 - Math.exp(-10 * dt);
-      this.allayPivot.rotation.y = THREE.MathUtils.lerp(this.allayPivot.rotation.y, targetYaw, rotDamp);
-      this.allayPivot.rotation.x = THREE.MathUtils.lerp(this.allayPivot.rotation.x, targetPitch, rotDamp);
-
-      // Layer 3: Continuous head gaze (Head_010 bone, independent of float & idle)
-      if (this.headNode && this.headBaseQuat) {
-        const allowHeadLook = !this.spinActive && !this.isDragging && !reduced;
-        const goalYaw = allowHeadLook ? this.targetHeadYaw : 0;
-        const goalPitch = allowHeadLook ? this.targetHeadPitch : 0;
-
-        const headDamp = 1 - Math.exp(-10 * dt);
-        this.currentHeadYaw = THREE.MathUtils.lerp(this.currentHeadYaw, goalYaw, headDamp);
-        this.currentHeadPitch = THREE.MathUtils.lerp(this.currentHeadPitch, goalPitch, headDamp);
-
-        this.headNode.parent.getWorldQuaternion(this._tmpParentWorldQuat);
-        this._tmpParentWorldInv.copy(this._tmpParentWorldQuat).invert();
-        this._tmpEuler.set(this.currentHeadPitch, this.currentHeadYaw, 0, 'YXZ');
-        this._tmpWorldDeltaQuat.setFromEuler(this._tmpEuler);
-
-        this._tmpLocalDeltaQuat
-          .copy(this._tmpParentWorldInv)
-          .multiply(this._tmpWorldDeltaQuat)
-          .multiply(this._tmpParentWorldQuat);
-
-        this.headNode.quaternion.copy(this._tmpLocalDeltaQuat).multiply(this.headBaseQuat);
-      }
-
-      if (this.shadowMesh) {
-        const shadowScale = 1 - this.allayPivot.position.y * 0.25;
-        this.shadowMesh.scale.setScalar(THREE.MathUtils.clamp(shadowScale, 0.72, 1.15));
-      }
-    }
-
-    if (this.ambientPoints && !reduced) {
-      const posAttr = this.ambientPoints.geometry.getAttribute('position');
-      for (let i = 0; i < this.ambientMeta.length; i++) {
-        const m = this.ambientMeta[i];
-        const a = m.angle + elapsed * m.speed;
-        posAttr.setXYZ(
-          i,
-          Math.cos(a) * m.radius,
-          m.baseY + Math.sin(elapsed * 1.4 + m.bobPhase) * 0.14,
-          Math.sin(a) * m.radius
-        );
-      }
-      posAttr.needsUpdate = true;
-    }
-
-    if (this.burstPoints && this.burstPoints.visible) {
-      const posAttr = this.burstPoints.geometry.getAttribute('position');
-      for (let i = 0; i < this.burstParticles.length; i++) {
-        const p = this.burstParticles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.z += p.vz * dt;
-        posAttr.setXYZ(i, p.x, p.y, p.z);
-      }
-      posAttr.needsUpdate = true;
-      this.burstPoints.material.opacity = Math.max(0, this.burstPoints.material.opacity - dt * 1.45);
-      if (this.burstPoints.material.opacity <= 0.01) {
-        this.burstPoints.visible = false;
-      }
-    }
-  }
-
   destroy() {
-    if (this.isDestroyed) return;
     this.isDestroyed = true;
-    this._stopLoop();
-    this._viewportObserver?.disconnect();
+    if (this.rafId) cancelAnimationFrame(this.rafId);
 
-    window.removeEventListener('pointermove', this._onGlobalPointerMove);
-    document.removeEventListener('mouseleave', this._onDocumentMouseLeave);
-    this.container?.removeEventListener('pointerdown', this._onPointerDown);
-    window.removeEventListener('pointerup', this._onPointerUp);
-    window.removeEventListener('pointercancel', this._onPointerUp);
-    this.container?.removeEventListener('dblclick', this._onDoubleClick);
-    window.removeEventListener('scroll', this._onScroll);
     window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('scroll', this._onScroll);
+    window.removeEventListener('pointermove', this._onPointerMove);
+    window.removeEventListener('pointerleave', this._onPointerLeave);
+    window.removeEventListener('dblclick', this._onDblClick);
+    window.removeEventListener('touchend', this._onTouchEnd);
     document.removeEventListener('visibilitychange', this._onVisibilityChange);
-    this.renderer?.domElement.removeEventListener('webglcontextlost', this._onContextLost);
 
-    this.mixer?.stopAllAction();
-
-    this.scene?.traverse((obj) => {
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) {
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        mats.forEach((m) => {
-          m.map?.dispose();
-          m.dispose();
-        });
-      }
-    });
-
+    for (const tex of this.itemTextures.values()) {
+      tex.dispose();
+    }
+    this.particleGeo?.dispose();
     this.renderer?.dispose();
-    this.renderer?.domElement.remove();
+    if (this.renderer?.domElement && this.renderer.domElement.parentNode === this.container) {
+      this.container.removeChild(this.renderer.domElement);
+    }
   }
 }
