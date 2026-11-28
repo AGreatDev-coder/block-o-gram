@@ -80,12 +80,13 @@ export class AllayCompanion {
     this.modelUrl = options.modelUrl || 'assets/models/custom_allay.glb';
     this.isDestroyed = false;
     this.isPageVisible = !document.hidden;
+    this.isContainerVisible = true;
     this.rafId = null;
     this.lastTime = 0;
 
-    // Viewport metrics
-    this.vw = window.innerWidth || 1280;
-    this.vh = window.innerHeight || 720;
+    // Hero container metrics
+    this.vw = this.container.clientWidth || window.innerWidth || 1280;
+    this.vh = this.container.clientHeight || window.innerHeight || 720;
     this.worldWidth = 10;
     this.worldHeight = 6;
 
@@ -391,8 +392,8 @@ export class AllayCompanion {
 
   _bindEvents() {
     this._onResize = () => {
-      this.vw = window.innerWidth || 1280;
-      this.vh = window.innerHeight || 720;
+      this.vw = this.container.clientWidth || window.innerWidth || 1280;
+      this.vh = this.container.clientHeight || window.innerHeight || 720;
       this.camera.aspect = this.vw / Math.max(1, this.vh);
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(this.vw, this.vh);
@@ -402,7 +403,7 @@ export class AllayCompanion {
         model.scale.setScalar(this.vw < 768 ? 1.15 : 1.45);
       }
       this.pos.x = THREE.MathUtils.clamp(this.pos.x, 42, Math.max(46, this.vw - 42));
-      this.pos.y = THREE.MathUtils.clamp(this.pos.y, 70, Math.max(78, this.vh - 44));
+      this.pos.y = THREE.MathUtils.clamp(this.pos.y, 70, Math.max(78, this.vh - 96));
       this.rectsDirty = true;
     };
 
@@ -411,9 +412,10 @@ export class AllayCompanion {
     };
 
     this._onPointerMove = (e) => {
-      this.pointer.x = e.clientX;
-      this.pointer.y = e.clientY;
-      this.pointer.active = true;
+      const cRect = this.container.getBoundingClientRect();
+      this.pointer.x = e.clientX - cRect.left;
+      this.pointer.y = e.clientY - cRect.top;
+      this.pointer.active = e.clientY >= cRect.top && e.clientY <= cRect.bottom;
       this.pointer.lastMoveAt = performance.now();
     };
 
@@ -448,9 +450,10 @@ export class AllayCompanion {
         this.lastTapTime = now;
         this.lastTapPos.x = touch.clientX;
         this.lastTapPos.y = touch.clientY;
-        this.pointer.x = touch.clientX;
-        this.pointer.y = touch.clientY;
-        this.pointer.active = true;
+        const cRect = this.container.getBoundingClientRect();
+        this.pointer.x = touch.clientX - cRect.left;
+        this.pointer.y = touch.clientY - cRect.top;
+        this.pointer.active = touch.clientY >= cRect.top && touch.clientY <= cRect.bottom;
         this.pointer.lastMoveAt = now;
       }
     };
@@ -462,6 +465,19 @@ export class AllayCompanion {
         this.rectsDirty = true;
       }
     };
+
+    if ('IntersectionObserver' in window) {
+      this._observer = new IntersectionObserver(
+        (entries) => {
+          this.isContainerVisible = entries[0]?.isIntersecting ?? true;
+          if (this.isContainerVisible) {
+            this.lastTime = performance.now();
+          }
+        },
+        { threshold: 0.02 }
+      );
+      this._observer.observe(this.container);
+    }
 
     window.addEventListener('resize', this._onResize, { passive: true });
     window.addEventListener('orientationchange', this._onResize, { passive: true });
@@ -480,8 +496,9 @@ export class AllayCompanion {
 
   _isHitOnAllay(clientX, clientY) {
     const hitRadius = this.vw < 768 ? 58 : 74;
-    const dx = clientX - this.pos.x;
-    const dy = clientY - (this.pos.y - this.jumpOffsetPx);
+    const cRect = this.container.getBoundingClientRect();
+    const dx = clientX - (cRect.left + this.pos.x);
+    const dy = clientY - (cRect.top + this.pos.y - this.jumpOffsetPx);
     return dx * dx + dy * dy <= hitRadius * hitRadius;
   }
 
@@ -494,11 +511,12 @@ export class AllayCompanion {
     this._spawnParticleBurst(w.x, w.y, 0.1, 18, [0x66ffff, 0x26b6e8, 0x99ffff, 0x1a75ff]);
   }
 
-  // 4. Obstacle Avoidance Scanner (viewport coordinates)
+  // 4. Obstacle Avoidance Scanner (Hero container coordinates)
   _scanProtectedRects() {
     this.lastRectScanAt = performance.now();
     this.rectsDirty = false;
 
+    const cRect = this.container.getBoundingClientRect();
     const margin = this.vw < 768 ? 10 : 14;
     const nodes = document.querySelectorAll(PROTECTED_SELECTOR);
     const rects = [];
@@ -508,22 +526,21 @@ export class AllayCompanion {
       if (el.hidden || el.getAttribute('aria-hidden') === 'true') continue;
       const r = el.getBoundingClientRect();
       if (r.width < 4 || r.height < 4) continue;
-      if (r.bottom < 0 || r.top > this.vh || r.right < 0 || r.left > this.vw) continue;
-      // Ignore oversized container wrappers so large screen areas are never blocked
+      if (r.bottom < cRect.top || r.top > cRect.bottom || r.right < cRect.left || r.left > cRect.right) continue;
       if (r.width > this.vw * 0.82 || r.height > this.vh * 0.82) continue;
 
       rects.push({
-        left: r.left - margin,
-        top: r.top - margin,
-        right: r.right + margin,
-        bottom: r.bottom + margin,
+        left: r.left - cRect.left - margin,
+        top: r.top - cRect.top - margin,
+        right: r.right - cRect.left + margin,
+        bottom: r.bottom - cRect.top + margin,
       });
     }
     this.protectedRects = rects;
   }
 
   _isPointSafe(x, y, radius = 26) {
-    if (x < radius + 12 || x > this.vw - radius - 12 || y < 74 || y > this.vh - 46) {
+    if (x < radius + 12 || x > this.vw - radius - 12 || y < 74 || y > this.vh - 96) {
       return false;
     }
     for (let i = 0; i < this.protectedRects.length; i++) {
@@ -708,10 +725,10 @@ export class AllayCompanion {
     steerX += (desiredVx - this.vel.x) * 3.8;
     steerY += (desiredVy - this.vel.y) * 3.8;
 
-    // 3. Viewport Boundary Controller (soft inward turn near all 4 edges)
+    // 3. Hero Boundary Controller (soft inward turn near all 4 edges, stays above CTA strip)
     const padX = 44;
     const padTop = 64;
-    const padBottom = 44;
+    const padBottom = 96;
     const turnZone = 72;
 
     if (this.pos.x < padX + turnZone) {
@@ -827,9 +844,9 @@ export class AllayCompanion {
     this.pos.x += this.vel.x * dt;
     this.pos.y += this.vel.y * dt;
 
-    // Last-resort viewport safety clamp
+    // Last-resort Hero boundary safety clamp (never enters bottom CTA/Overview)
     this.pos.x = THREE.MathUtils.clamp(this.pos.x, 38, Math.max(44, this.vw - 38));
-    this.pos.y = THREE.MathUtils.clamp(this.pos.y, 68, Math.max(76, this.vh - 40));
+    this.pos.y = THREE.MathUtils.clamp(this.pos.y, 68, Math.max(76, this.vh - 92));
 
     // Jump physics (orthogonal)
     if (this.isJumping) {
@@ -970,7 +987,7 @@ export class AllayCompanion {
     const tick = (now) => {
       if (this.isDestroyed) return;
       this.rafId = requestAnimationFrame(tick);
-      if (!this.isPageVisible) return;
+      if (!this.isPageVisible || !this.isContainerVisible) return;
 
       const dt = Math.min((now - this.lastTime) / 1000, 0.05);
       this.lastTime = now;
@@ -989,6 +1006,7 @@ export class AllayCompanion {
     this.isDestroyed = true;
     if (this.rafId) cancelAnimationFrame(this.rafId);
 
+    this._observer?.disconnect();
     window.removeEventListener('resize', this._onResize);
     window.removeEventListener('orientationchange', this._onResize);
     window.removeEventListener('scroll', this._onScroll);
