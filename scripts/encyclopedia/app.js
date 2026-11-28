@@ -344,12 +344,21 @@ class EncyclopediaApp {
     const gen = fam.natural_generation || {};
     const props = fam.properties || {};
 
+    const variantLabels = {
+      base: '01 • Normal Log / Stem',
+      stripped: '02 • Stripped Log / Stem',
+      wood_or_hyphae: '03 • Wood / Hyphae',
+      stripped_wood_or_hyphae: '04 • Stripped Wood / Hyphae',
+      planks: '05 • Matching Planks',
+    };
+
     const variantsHtml = variantKeys
       .map((vk) => {
         const v = fam.blocks?.[vk];
         if (!v) return '';
         return `
           <button type="button" class="variant-btn ${vk === 'base' ? 'is-active' : ''}" data-variant-key="${vk}">
+            <span class="variant-index">${variantLabels[vk] || vk}</span>
             <span class="variant-title">${v.display_name}</span>
             <span class="variant-id">${v.id}</span>
           </button>
@@ -383,26 +392,36 @@ class EncyclopediaApp {
       <div class="ency-view">
         <button type="button" class="detail-back-btn" id="detail-back-btn">← BACK TO WOOD &amp; LOGS</button>
 
-        <div class="section-head">
-          <p class="section-kicker">${fam.dimension.toUpperCase()} • ${formatIdLabel(fam.category)}</p>
-          <h1 class="section-title">${fam.name} Encyclopedia</h1>
-        </div>
+        <!-- Header Section -->
+        <header class="detail-header-card">
+          <div class="detail-header-visual">
+            <img class="detail-header-img" src="${fam.atlas_image || `assets/logs/${fam.family_id}.png`}" alt="${fam.name}" />
+          </div>
+          <div>
+            <p class="section-kicker">${fam.dimension.toUpperCase()} • ${formatIdLabel(fam.category)} • JAVA 26.3</p>
+            <h1 class="section-title" style="margin-bottom:8px;">${fam.name}</h1>
+            <p class="section-desc">${fam.appearance?.description || ''}</p>
+          </div>
+        </header>
 
+        <!-- 3D Viewer & Active Identifiers -->
         <div class="detail-hero">
           <div class="viewer-panel">
             <div class="viewer-canvas-wrap" id="block-3d-canvas">
               <img id="block-3d-fallback" class="viewer-fallback-img" src="${fam.atlas_image || `assets/logs/${fam.family_id}.png`}" alt="${fam.name}" hidden />
               <span class="viewer-zoom-badge" id="viewer-zoom-badge">115%</span>
+              <span class="viewer-hint-badge">DRAG OR TOUCH TO ROTATE • SCROLL TO ZOOM</span>
             </div>
             <div class="viewer-toolbar">
               <div class="viewer-btn-group">
+                <button type="button" class="viewer-btn" id="btn-rot-left" title="Rotate Left">↺ ROT</button>
+                <button type="button" class="viewer-btn" id="btn-rot-right" title="Rotate Right">↻ ROT</button>
                 <button type="button" class="viewer-btn" id="btn-zoom-in">+ ZOOM</button>
                 <button type="button" class="viewer-btn" id="btn-zoom-out">− ZOOM</button>
-                <button type="button" class="viewer-btn" id="btn-focus">FOCUS</button>
                 <button type="button" class="viewer-btn" id="btn-reset">RESET</button>
               </div>
               <div class="viewer-btn-group">
-                <button type="button" class="viewer-btn is-active" id="btn-autorotate">AUTO-ROTATE</button>
+                <button type="button" class="viewer-btn is-active" id="btn-autorotate">AUTO</button>
                 <button type="button" class="viewer-btn" data-angle="iso">ISO</button>
                 <button type="button" class="viewer-btn" data-angle="top">TOP</button>
                 <button type="button" class="viewer-btn" data-angle="side">SIDE</button>
@@ -411,63 +430,80 @@ class EncyclopediaApp {
           </div>
 
           <div class="panel-box">
-            <h2 class="panel-heading">A. Block Overview</h2>
-            <p class="section-desc">${fam.appearance?.description || ''}</p>
+            <h2 class="panel-heading">Block Overview &amp; Identifiers</h2>
             <div class="info-grid">
-              <div class="info-cell"><span class="info-label">Family</span><div class="info-value">${fam.name}</div></div>
-              <div class="info-cell"><span class="info-label">Dimension</span><div class="info-value">${formatIdLabel(fam.dimension)}</div></div>
-              <div class="info-cell"><span class="info-label">Generation Context</span><div class="info-value">${formatIdLabel(gen.generation_context)}</div></div>
               <div class="info-cell"><span class="info-label">Selected Variant</span><div class="info-value" id="selected-variant-name">${fam.blocks.base.display_name}</div></div>
-              <div class="info-cell"><span class="info-label">Block ID</span><div class="info-value" id="selected-variant-id">${fam.blocks.base.id}</div></div>
-              <div class="info-cell"><span class="info-label">Axis States</span><div class="info-value" id="selected-variant-states">x, y, z</div></div>
+              <div class="info-cell"><span class="info-label">Minecraft Block ID</span><div class="info-value" id="selected-variant-id">${fam.blocks.base.id}</div></div>
+              <div class="info-cell"><span class="info-label">Wood Family</span><div class="info-value">${fam.name}</div></div>
+              <div class="info-cell"><span class="info-label">Generation Context</span><div class="info-value">${formatIdLabel(gen.generation_context)}</div></div>
             </div>
-            <div class="info-cell" style="margin-top:12px;">
-              <span class="info-label">Block Tags</span>
-              <div class="info-value" id="selected-variant-tags">${(fam.blocks.base.tags || []).join(', ')}</div>
+            <div class="info-grid" style="margin-top:12px;">
+              <div class="info-cell"><span class="info-label">Block States (Axis)</span><div class="info-value" id="selected-variant-states">${fam.blocks.base.states?.axis ? fam.blocks.base.states.axis.join(', ') : 'x, y, z'}</div></div>
+              <div class="info-cell"><span class="info-label">Block Tags</span><div class="info-value" id="selected-variant-tags">${(fam.blocks.base.tags || []).join(', ')}</div></div>
             </div>
           </div>
         </div>
 
-        <h2 class="panel-heading">B. Block Variants (Click to Inspect in 3D)</h2>
-        <div class="variants-strip">${variantsHtml}</div>
+        <!-- 5-Variant Explorer -->
+        <section class="variants-section">
+          <h2 class="panel-heading">Variant Explorer (Select to Inspect in 3D)</h2>
+          <div class="variants-strip">${variantsHtml}</div>
+        </section>
 
-        <div class="detail-sections">
-          <div class="panel-box">
-            <h2 class="panel-heading">C. Block Properties</h2>
+        <!-- Separate Structured Information Sections -->
+        <div class="detail-sections-grid">
+          <section class="panel-box">
+            <h2 class="panel-heading">Properties &amp; Mining Information</h2>
             <div class="info-grid">
               <div class="info-cell"><span class="info-label">Hardness</span><div class="info-value">${props.hardness}</div></div>
               <div class="info-cell"><span class="info-label">Best Mining Tool</span><div class="info-value">${formatIdLabel(props.best_tool)}</div></div>
               <div class="info-cell"><span class="info-label">Flammable</span><div class="info-value">${props.flammable ? 'Yes' : 'No (Non-flammable)'}</div></div>
+              <div class="info-cell"><span class="info-label">Note Block</span><div class="info-value">${fam.note_block_instrument || 'Bass'}</div></div>
+            </div>
+          </section>
+
+          <section class="panel-box">
+            <h2 class="panel-heading">Drops &amp; Fuel Behaviour</h2>
+            <div class="info-grid">
+              <div class="info-cell"><span class="info-label">Drops</span><div class="info-value">${props.drops}</div></div>
               <div class="info-cell"><span class="info-label">Furnace Fuel</span><div class="info-value">${props.furnace_fuel?.usable ? `${props.furnace_fuel.smelts_items} items` : 'Not usable as fuel'}</div></div>
               <div class="info-cell"><span class="info-label">Charcoal Smelting</span><div class="info-value">${props.charcoal_smelting?.available ? 'Yes (1 Charcoal)' : 'Not eligible'}</div></div>
-              <div class="info-cell"><span class="info-label">Drops</span><div class="info-value">${props.drops}</div></div>
+              <div class="info-cell"><span class="info-label">Cocoa Pod Support</span><div class="info-value">${fam.cocoa_pod_support ? 'Supported' : 'Not supported'}</div></div>
             </div>
-          </div>
+          </section>
 
-          <div class="panel-box">
-            <h2 class="panel-heading">D. Natural Generation &amp; Mechanics</h2>
+          <section class="panel-box">
+            <h2 class="panel-heading">Natural Generation, Biomes &amp; Dimensions</h2>
             <div class="info-grid">
-              <div class="info-cell"><span class="info-label">Primary Biomes</span><div class="info-value">${(gen.biomes || []).map(formatIdLabel).join(', ')}</div></div>
+              <div class="info-cell"><span class="info-label">Dimension</span><div class="info-value">${formatIdLabel(fam.dimension)}</div></div>
               <div class="info-cell"><span class="info-label">Structures</span><div class="info-value">${(gen.additional_structure_generation || []).length ? gen.additional_structure_generation.map(formatIdLabel).join(', ') : 'None listed'}</div></div>
             </div>
-            <div class="info-grid" style="margin-top:12px;">${mechanicsHtml}</div>
-          </div>
+            <div class="info-cell" style="margin-top:12px;">
+              <span class="info-label">Primary Biomes</span>
+              <div class="info-value">${(gen.biomes || []).map(formatIdLabel).join(', ')}</div>
+            </div>
+          </section>
+
+          <section class="panel-box">
+            <h2 class="panel-heading">Mechanical Interactions</h2>
+            <div class="info-grid">${mechanicsHtml || '<div class="info-cell"><span class="info-label">Mechanics</span><div class="info-value">Standard block behaviour</div></div>'}</div>
+          </section>
         </div>
 
-        <div class="panel-box" style="margin-bottom:24px;">
-          <h2 class="panel-heading">E. Direct &amp; Stripped Recipes (Click for Crafting Grid)</h2>
+        <section class="panel-box" style="margin-bottom:24px;">
+          <h2 class="panel-heading">Crafting Recipes (Click for 3×3 Crafting Grid)</h2>
           <div class="recipe-grid">${recipesHtml}</div>
-        </div>
+        </section>
 
-        <div class="panel-box">
-          <h2 class="panel-heading">F. Downstream From Planks (Intermediate Ingredient Required)</h2>
+        <section class="panel-box">
+          <h2 class="panel-heading">Processing &amp; Downstream From Planks</h2>
           <p class="section-desc" style="margin-bottom:12px;">${fam.downstream_from_planks?.note || ''}</p>
           <div class="info-value">
             ${[...(fam.downstream_from_planks?.wood_set_items || []), ...(fam.downstream_from_planks?.vehicles || [])]
               .map(formatIdLabel)
               .join(' • ')}
           </div>
-        </div>
+        </section>
       </div>
     `;
 
@@ -487,9 +523,10 @@ class EncyclopediaApp {
     });
     this.viewer3D.setBlock(fam.family_id, 'base', fam.atlas_image || `assets/logs/${fam.family_id}.png`);
 
+    document.getElementById('btn-rot-left')?.addEventListener('click', () => { this.sound.playClick(); this.viewer3D.rotateBy(-0.55, 0); });
+    document.getElementById('btn-rot-right')?.addEventListener('click', () => { this.sound.playClick(); this.viewer3D.rotateBy(0.55, 0); });
     document.getElementById('btn-zoom-in')?.addEventListener('click', () => { this.sound.playClick(); this.viewer3D.zoomIn(); });
     document.getElementById('btn-zoom-out')?.addEventListener('click', () => { this.sound.playClick(); this.viewer3D.zoomOut(); });
-    document.getElementById('btn-focus')?.addEventListener('click', () => { this.sound.playClick(); this.viewer3D.focusBlock(); });
     document.getElementById('btn-reset')?.addEventListener('click', () => { this.sound.playClick(); this.viewer3D.resetView(); });
 
     const autoBtn = document.getElementById('btn-autorotate');

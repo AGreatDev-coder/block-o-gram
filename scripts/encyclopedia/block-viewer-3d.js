@@ -256,6 +256,11 @@ export class BlockViewer3D {
     this.autoRotate = Boolean(enabled);
   }
 
+  rotateBy(dYaw = 0, dPitch = 0) {
+    this.targetRotY += dYaw;
+    this.targetRotX = THREE.MathUtils.clamp(this.targetRotX + dPitch, -1.45, 1.45);
+  }
+
   setDistance(d) {
     this.targetDistance = THREE.MathUtils.clamp(d, this.minDistance, this.maxDistance);
     this.onZoomChange?.(this.getZoomPercent());
