@@ -1,8 +1,7 @@
 /**
  * AmbientParticles
- * Richer, softly glowing atmospheric particles evenly distributed across the viewport.
- * Sits behind hero content (z-index: 5) so it never obstructs text or controls.
- * Respects prefers-reduced-motion and pauses when tab is hidden.
+ * High-FPS atmospheric particles using pre-rendered offscreen glow sprites
+ * (eliminates expensive per-frame Canvas shadowBlur).
  */
 export class AmbientParticles {
   constructor(canvas) {
@@ -24,6 +23,9 @@ export class AmbientParticles {
       petals: ['rgba(255, 202, 226, 1)', 'rgba(255, 234, 244, 1)'],
     };
 
+    this.sprites = {};
+    this._buildSprites();
+
     this._onResize = () => {
       this._resize();
       this._seed();
@@ -41,6 +43,27 @@ export class AmbientParticles {
     this._start();
   }
 
+  _makeGlowSprite(color) {
+    const size = 24;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const gctx = c.getContext('2d');
+    const grad = gctx.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.32, color.replace('1)', '0.65)'));
+    grad.addColorStop(1, color.replace('1)', '0)'));
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  _buildSprites() {
+    Object.entries(this.palettes).forEach(([key, pair]) => {
+      this.sprites[key] = [this._makeGlowSprite(pair[0]), this._makeGlowSprite(pair[1])];
+    });
+  }
+
   setTheme(theme) {
     if (this.palettes[theme]) {
       this.theme = theme;
@@ -49,7 +72,7 @@ export class AmbientParticles {
 
   _resize() {
     if (!this.canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = this.canvas.getBoundingClientRect();
     this.width = rect.width || window.innerWidth;
     this.height = rect.height || window.innerHeight;
@@ -59,9 +82,9 @@ export class AmbientParticles {
   }
 
   _seed() {
-    // ~1.75x denser than before, distributed evenly via stratified grid + jitter
-    const cols = window.innerWidth < 768 ? 5 : 8;
-    const rows = window.innerWidth < 768 ? 6 : 7;
+    const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || window.innerWidth < 768;
+    const cols = lowPower ? 5 : 7;
+    const rows = lowPower ? 5 : 6;
     const cellW = (this.width || window.innerWidth) / cols;
     const cellH = (this.height || window.innerHeight) / rows;
 
@@ -69,18 +92,16 @@ export class AmbientParticles {
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = 0.08 + Math.random() * 0.2;
-        const hasGlow = Math.random() > 0.35;
+        const speed = 0.09 + Math.random() * 0.2;
         list.push({
           x: (c + 0.15 + Math.random() * 0.7) * cellW,
           y: (r + 0.15 + Math.random() * 0.7) * cellH,
-          r: 0.8 + Math.random() * 1.9,
+          size: 7 + Math.random() * 9,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 0.06,
           phase: Math.random() * Math.PI * 2,
-          pulseSpeed: 0.0007 + Math.random() * 0.0012,
-          baseAlpha: 0.2 + Math.random() * 0.28,
-          glow: hasGlow ? 9 : 0,
+          pulseSpeed: 0.0008 + Math.random() * 0.0012,
+          baseAlpha: 0.28 + Math.random() * 0.34,
           colorIdx: Math.random() > 0.45 ? 1 : 0,
         });
       }
@@ -108,10 +129,11 @@ export class AmbientParticles {
   _draw(now) {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
-    const palette = this.palettes[this.theme] || this.palettes.spores;
+    const pair = this.sprites[this.theme] || this.sprites.spores;
     const isFalling = this.theme === 'petals';
 
-    for (const p of this.particles) {
+    for (let i = 0; i < this.particles.length; i++) {
+      const p = this.particles[i];
       const swayX = Math.sin(now * 0.00065 + p.phase) * 0.16;
       const swayY = Math.cos(now * 0.00055 + p.phase) * 0.08;
       p.x += p.vx + swayX;
@@ -124,19 +146,11 @@ export class AmbientParticles {
       else if (p.x > this.width + 12) p.x = -12;
 
       const alphaPulse = 0.55 + 0.45 * Math.sin(now * p.pulseSpeed + p.phase);
-      const color = palette[p.colorIdx];
-
       ctx.globalAlpha = p.baseAlpha * alphaPulse;
-      ctx.shadowBlur = p.glow;
-      ctx.shadowColor = p.glow ? color : 'transparent';
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(pair[p.colorIdx], p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
     }
 
     ctx.globalAlpha = 1;
-    ctx.shadowBlur = 0;
   }
 
   destroy() {

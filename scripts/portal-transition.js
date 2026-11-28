@@ -75,9 +75,11 @@ export class PortalTransition {
     // Amethyst purple crystal material
     oreMats.push(new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.92 }));
 
+    const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || window.innerWidth < 768;
+    const oreCount = lowPower ? 24 : 36;
     const oreGeo = new THREE.BoxGeometry(0.45, 0.45, 0.45);
     const oreMeshes = [];
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < oreCount; i++) {
       const mat = oreMats[i % oreMats.length];
       const mesh = new THREE.Mesh(oreGeo, mat);
       const angle = Math.random() * Math.PI * 2;
@@ -86,7 +88,7 @@ export class PortalTransition {
       mesh.userData = {
         angle,
         radius,
-        speed: 22 + Math.random() * 20,
+        speed: 26 + Math.random() * 22,
         curve: (Math.random() - 0.5) * 2.2,
         rx: (Math.random() - 0.5) * 5,
         ry: (Math.random() - 0.5) * 5,
@@ -96,7 +98,7 @@ export class PortalTransition {
     }
 
     // Energy trail & streak particles (green, gold, cyan, amethyst)
-    const pCount = 240;
+    const pCount = lowPower ? 140 : 210;
     const positions = new Float32Array(pCount * 3);
     const colors = new Float32Array(pCount * 3);
     const palette = [
@@ -117,7 +119,7 @@ export class PortalTransition {
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
-      pSpeeds.push(24 + Math.random() * 26);
+      pSpeeds.push(28 + Math.random() * 28);
     }
 
     const pGeo = new THREE.BufferGeometry();
@@ -135,7 +137,7 @@ export class PortalTransition {
     scene.add(points);
 
     const start = performance.now();
-    const totalMs = 1120;
+    const totalMs = 820;
     let last = start;
 
     const tick = (now) => {

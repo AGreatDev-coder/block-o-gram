@@ -331,12 +331,11 @@
 
 .chapter-visual-glow {
   position: absolute;
-  width: 260px;
-  height: 260px;
+  width: 280px;
+  height: 280px;
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(26px);
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .chapter-visual--grass .chapter-visual-glow {
@@ -649,10 +648,10 @@
    ========================================================================== */
 .reveal-on-scroll {
   opacity: 0;
-  transform: translate3d(0, 26px, 0);
+  transform: translate3d(0, 16px, 0);
   transition:
-    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal-on-scroll.is-revealed {

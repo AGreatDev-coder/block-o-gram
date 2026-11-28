@@ -64,9 +64,8 @@ textarea {
   justify-content: space-between;
   gap: 16px;
   padding: 12px clamp(16px, 4vw, 48px);
-  background: rgba(8, 11, 15, 0.92);
+  background: rgba(8, 11, 15, 0.96);
   border-bottom: 1px solid var(--border-stone);
-  backdrop-filter: blur(8px);
 }
 
 .ency-brand {
@@ -137,13 +136,13 @@ textarea {
 
 /* View Transition */
 .ency-view {
-  animation: view-fade-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: view-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ency-view.is-zooming-out {
-  transform: scale(1.04);
+  transform: scale(1.03);
   opacity: 0;
-  transition: transform 220ms ease, opacity 220ms ease;
+  transition: transform 130ms ease-out, opacity 130ms ease-out;
 }
 
 @keyframes view-fade-in {

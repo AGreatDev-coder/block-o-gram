@@ -3,12 +3,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /**
  * AllayCompanion
- * Interactive 3D Minecraft Allay companion powered by Three.js.
- * Interaction priority:
- *   1. Double-click / double-tap playful 360° spin + upward hop + cyan particles
- *   2. Manual click/touch drag rotation with smooth damping back to forward
- *   3. Proximity-based head look-at (Head_010 bone, ±25° yaw, ±12° pitch)
- *   4. Default stationary idle state (fixed position, Allay_Idle wing/arm animation)
+ * Optimized interactive 3D Minecraft Allay companion powered by Three.js.
+ * Separate control layers:
+ *   - Root movement: gentle living float + double-click upward hop
+ *   - Body orientation: manual drag + 360° spin + subtle body lean toward cursor
+ *   - Head rotation (Head_010): continuous global cursor gaze (±28° yaw, ±16° pitch)
+ *   - Idle animation: continuous GLB `Allay_Idle` wing/arm animation
+ * Performance: cached bounding rect, zero per-frame allocations, off-screen & hidden pause.
  */
 export class AllayCompanion {
   constructor(containerEl, options = {}) {
@@ -16,9 +17,8 @@ export class AllayCompanion {
     if (!this.container) return;
 
     this.modelUrl = options.modelUrl ?? 'assets/models/minecraft_allay.glb';
-    this.proximityRadius = options.proximityRadius ?? 380;
-    this.maxHeadYaw = THREE.MathUtils.degToRad(options.maxHeadYawDeg ?? 25);
-    this.maxHeadPitch = THREE.MathUtils.degToRad(options.maxHeadPitchDeg ?? 12);
+    this.maxHeadYaw = THREE.MathUtils.degToRad(options.maxHeadYawDeg ?? 28);
+    this.maxHeadPitch = THREE.MathUtils.degToRad(options.maxHeadPitchDeg ?? 16);
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     this.scene = null;
@@ -37,12 +37,21 @@ export class AllayCompanion {
     this.clock = new THREE.Clock();
     this.rafId = null;
     this.isDestroyed = false;
+    this.isInViewport = true;
 
-    // Proximity head-look state
+    // Cached container center in viewport coordinates (updated on scroll/resize)
+    this.cachedCenterX = 0;
+    this.cachedCenterY = 0;
+    this.lastCursorClientX = null;
+    this.lastCursorClientY = null;
+
+    // Gaze state
     this.targetHeadYaw = 0;
     this.targetHeadPitch = 0;
     this.currentHeadYaw = 0;
     this.currentHeadPitch = 0;
+    this.bodyLeanYaw = 0;
+    this.bodyLeanPitch = 0;
 
     // Manual drag state
     this.isDragging = false;
@@ -55,7 +64,7 @@ export class AllayCompanion {
     // Double-click spin reaction
     this.spinActive = false;
     this.spinElapsed = 0;
-    this.spinDuration = 0.82;
+    this.spinDuration = 0.78;
     this.burstParticles = [];
 
     // Reusable math temporaries (zero per-frame allocations)
@@ -69,6 +78,7 @@ export class AllayCompanion {
     this._initLighting();
     this._initShadowDisc();
     this._initAmbientParticles();
+    this._updateCachedCenter();
     this._bindEvents();
     this._loadModel();
     this._startLoop();
@@ -83,12 +93,13 @@ export class AllayCompanion {
       this.camera = new THREE.PerspectiveCamera(34, width / height, 0.05, 50);
       this.camera.position.set(0, 0.1, 4.4);
 
+      const lowPower = (navigator.hardwareConcurrency || 8) <= 4;
       this.renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        antialias: !lowPower,
         powerPreference: 'high-performance',
       });
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.35 : 1.85));
       this.renderer.setSize(width, height, false);
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -104,8 +115,7 @@ export class AllayCompanion {
   }
 
   _initLighting() {
-    const hemi = new THREE.HemisphereLight(0xd8f7ff, 0x1e2c3d, 1.35);
-    this.scene.add(hemi);
+    this.scene.add(new THREE.HemisphereLight(0xd8f7ff, 0x1e2c3d, 1.35));
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
     keyLight.position.set(2.5, 3.8, 3.5);
@@ -121,12 +131,12 @@ export class AllayCompanion {
   }
 
   _initShadowDisc() {
-    const size = 128;
+    const size = 64;
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
-    const grad = ctx.createRadialGradient(size / 2, size / 2, 6, size / 2, size / 2, size / 2);
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, size / 2);
     grad.addColorStop(0, 'rgba(6, 14, 24, 0.42)');
     grad.addColorStop(0.55, 'rgba(10, 28, 44, 0.16)');
     grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -135,11 +145,7 @@ export class AllayCompanion {
 
     const tex = new THREE.CanvasTexture(canvas);
     const geo = new THREE.PlaneGeometry(1.15, 1.15);
-    const mat = new THREE.MeshBasicMaterial({
-      map: tex,
-      transparent: true,
-      depthWrite: false,
-    });
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
     this.shadowMesh = new THREE.Mesh(geo, mat);
     this.shadowMesh.rotation.x = -Math.PI / 2;
     this.shadowMesh.position.set(0, -0.95, 0);
@@ -147,7 +153,7 @@ export class AllayCompanion {
   }
 
   _initAmbientParticles() {
-    const count = 16;
+    const count = 14;
     const positions = new Float32Array(count * 3);
     this.ambientMeta = [];
     for (let i = 0; i < count; i++) {
@@ -168,7 +174,6 @@ export class AllayCompanion {
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-
     const mat = new THREE.PointsMaterial({
       color: 0x7ef3ff,
       size: 0.055,
@@ -177,12 +182,10 @@ export class AllayCompanion {
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-
     this.ambientPoints = new THREE.Points(geo, mat);
     this.scene.add(this.ambientPoints);
 
-    // Burst particle buffer (reused on double-click)
-    const burstCount = 22;
+    const burstCount = 20;
     const burstPos = new Float32Array(burstCount * 3);
     const burstGeo = new THREE.BufferGeometry();
     burstGeo.setAttribute('position', new THREE.BufferAttribute(burstPos, 3));
@@ -205,10 +208,8 @@ export class AllayCompanion {
       this.modelUrl,
       (gltf) => {
         if (this.isDestroyed) return;
-
         const root = gltf.scene;
 
-        // Normalize double-scaled mesh vertex positions in minecraft_allay.glb
         root.traverse((obj) => {
           if (obj.isMesh) {
             obj.frustumCulled = false;
@@ -231,9 +232,7 @@ export class AllayCompanion {
                 obj.geometry.computeBoundingBox();
                 obj.geometry.computeBoundingSphere();
               }
-              if (obj.skeleton) {
-                obj.skeleton.update();
-              }
+              obj.skeleton?.update();
             }
 
             if (obj.material) {
@@ -255,12 +254,9 @@ export class AllayCompanion {
           }
         });
 
-        // Start existing Allay_Idle animation via a single AnimationMixer
         if (gltf.animations && gltf.animations.length > 0) {
           this.mixer = new THREE.AnimationMixer(root);
-          const idleClip =
-            THREE.AnimationClip.findByName(gltf.animations, 'Allay_Idle') ||
-            gltf.animations[0];
+          const idleClip = THREE.AnimationClip.findByName(gltf.animations, 'Allay_Idle') || gltf.animations[0];
           this.idleAction = this.mixer.clipAction(idleClip);
           this.idleAction.setLoop(THREE.LoopRepeat, Infinity);
           this.idleAction.play();
@@ -272,18 +268,11 @@ export class AllayCompanion {
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-
-        const targetSize = 1.45;
-        const scale = targetSize / maxDim;
+        const scale = 1.45 / maxDim;
 
         root.scale.setScalar(scale);
-        root.position.set(
-          -center.x * scale,
-          -center.y * scale,
-          -center.z * scale
-        );
+        root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
 
-        // Orient front of Allay (+X in GLB) to face camera (+Z)
         const facingGroup = new THREE.Group();
         facingGroup.rotation.y = -Math.PI / 2;
         facingGroup.add(root);
@@ -292,7 +281,6 @@ export class AllayCompanion {
         this.allayPivot.add(facingGroup);
         this.modelRoot = root;
 
-        // Capture Head_010 rest quaternion for clean world-space look-at
         this.headNode = root.getObjectByName('Head_010') || null;
         if (this.headNode) {
           this.headBaseQuat = this.headNode.quaternion.clone();
@@ -322,11 +310,31 @@ export class AllayCompanion {
     );
   }
 
+  _updateCachedCenter() {
+    if (!this.container) return;
+    const rect = this.container.getBoundingClientRect();
+    this.cachedCenterX = rect.left + rect.width * 0.5;
+    this.cachedCenterY = rect.top + rect.height * 0.42;
+  }
+
+  _recomputeGazeFromPointer() {
+    if (this.lastCursorClientX === null || this.lastCursorClientY === null) return;
+    const dx = this.lastCursorClientX - this.cachedCenterX;
+    const dy = this.lastCursorClientY - this.cachedCenterY;
+    const scaleX = Math.max(240, window.innerWidth * 0.45);
+    const scaleY = Math.max(200, window.innerHeight * 0.45);
+    const nx = THREE.MathUtils.clamp(dx / scaleX, -1, 1);
+    const ny = THREE.MathUtils.clamp(dy / scaleY, -1, 1);
+
+    this.targetHeadYaw = nx * this.maxHeadYaw;
+    this.targetHeadPitch = ny * this.maxHeadPitch;
+  }
+
   _bindEvents() {
     this._onGlobalPointerMove = (e) => {
-      if (!this.container || this.isDestroyed) return;
-      const rect = this.container.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+      if (this.isDestroyed) return;
+      this.lastCursorClientX = e.clientX;
+      this.lastCursorClientY = e.clientY;
 
       if (this.isDragging) {
         const dx = e.clientX - this.lastPointerX;
@@ -338,28 +346,12 @@ export class AllayCompanion {
         return;
       }
 
-      // Proximity-based head look-at calculation
-      const cx = rect.left + rect.width * 0.5;
-      const cy = rect.top + rect.height * 0.42;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      const dist = Math.hypot(dx, dy);
-
-      if (dist >= this.proximityRadius) {
-        this.targetHeadYaw = 0;
-        this.targetHeadPitch = 0;
-      } else {
-        // Smoothstep proximity curve: 0 at outer edge -> 1 near Allay
-        const t = 1 - dist / this.proximityRadius;
-        const proximity = t * t * (3 - 2 * t);
-        const nx = THREE.MathUtils.clamp(dx / (this.proximityRadius * 0.65), -1, 1);
-        const ny = THREE.MathUtils.clamp(dy / (this.proximityRadius * 0.65), -1, 1);
-        this.targetHeadYaw = nx * this.maxHeadYaw * proximity;
-        this.targetHeadPitch = ny * this.maxHeadPitch * proximity;
-      }
+      this._recomputeGazeFromPointer();
     };
 
     this._onDocumentMouseLeave = () => {
+      this.lastCursorClientX = null;
+      this.lastCursorClientY = null;
       this.targetHeadYaw = 0;
       this.targetHeadPitch = 0;
     };
@@ -393,7 +385,14 @@ export class AllayCompanion {
       this.triggerPlayfulSpin();
     };
 
+    this._onScroll = () => {
+      this._updateCachedCenter();
+      this._recomputeGazeFromPointer();
+    };
+
     this._onResize = () => {
+      this._updateCachedCenter();
+      this._recomputeGazeFromPointer();
       if (!this.renderer || !this.camera || !this.container) return;
       const w = this.container.clientWidth;
       const h = this.container.clientHeight;
@@ -417,12 +416,29 @@ export class AllayCompanion {
       this._stopLoop();
     };
 
+    if ('IntersectionObserver' in window) {
+      this._viewportObserver = new IntersectionObserver(
+        (entries) => {
+          this.isInViewport = entries[0]?.isIntersecting ?? true;
+          if (this.isInViewport && !document.hidden) {
+            this.clock.getDelta();
+            this._startLoop();
+          } else {
+            this._stopLoop();
+          }
+        },
+        { threshold: 0.02 }
+      );
+      this._viewportObserver.observe(this.container);
+    }
+
     window.addEventListener('pointermove', this._onGlobalPointerMove, { passive: true });
     document.addEventListener('mouseleave', this._onDocumentMouseLeave);
     this.container.addEventListener('pointerdown', this._onPointerDown);
     window.addEventListener('pointerup', this._onPointerUp);
     window.addEventListener('pointercancel', this._onPointerUp);
     this.container.addEventListener('dblclick', this._onDoubleClick);
+    window.addEventListener('scroll', this._onScroll, { passive: true });
     window.addEventListener('resize', this._onResize, { passive: true });
     document.addEventListener('visibilitychange', this._onVisibilityChange);
     this.renderer?.domElement.addEventListener('webglcontextlost', this._onContextLost);
@@ -434,7 +450,7 @@ export class AllayCompanion {
 
     if (!this.reducedMotion.matches) {
       this.burstParticles = [];
-      const count = 22;
+      const count = 20;
       for (let i = 0; i < count; i++) {
         const theta = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
         const phi = (Math.random() - 0.5) * 1.1;
@@ -454,9 +470,12 @@ export class AllayCompanion {
   }
 
   _startLoop() {
-    if (this.isDestroyed || this.rafId) return;
+    if (this.isDestroyed || this.rafId || !this.isInViewport) return;
     const tick = () => {
-      if (this.isDestroyed) return;
+      if (this.isDestroyed || !this.isInViewport) {
+        this.rafId = null;
+        return;
+      }
       this.rafId = requestAnimationFrame(tick);
       this._update();
       this.renderer?.render(this.scene, this.camera);
@@ -478,7 +497,6 @@ export class AllayCompanion {
 
     if (this.container.offsetParent === null) return;
 
-    // Preserve Allay_Idle wing/arm animation continuously
     if (this.mixer) {
       if (this.spinActive && !reduced) {
         const p = Math.min(1, this.spinElapsed / this.spinDuration);
@@ -490,9 +508,11 @@ export class AllayCompanion {
     }
 
     if (this.allayPivot) {
-      // Priority 1: Double-click spin reaction
+      // Layer 1: Root movement (gentle living float + double-click upward hop)
+      const idleFloat = reduced ? 0 : Math.sin(elapsed * 1.55) * 0.075;
       let spinYaw = 0;
       let hopY = 0;
+
       if (this.spinActive) {
         this.spinElapsed += dt;
         const p = Math.min(1, this.spinElapsed / this.spinDuration);
@@ -506,36 +526,41 @@ export class AllayCompanion {
         }
       }
 
-      // Priority 2: Manual drag rotation (damps smoothly back to 0 on release)
       if (!this.isDragging) {
-        const damp = 1 - Math.exp(-3.6 * dt);
+        const damp = 1 - Math.exp(-4.5 * dt);
         this.dragYaw = THREE.MathUtils.lerp(this.dragYaw, 0, damp);
         this.dragPitch = THREE.MathUtils.lerp(this.dragPitch, 0, damp);
       }
 
-      // Stationary fixed position (only lifts during double-click hop)
-      const posDamp = 1 - Math.exp(-8 * dt);
       this.allayPivot.position.x = 0;
-      this.allayPivot.position.y = THREE.MathUtils.lerp(this.allayPivot.position.y, hopY, posDamp);
+      this.allayPivot.position.y = THREE.MathUtils.lerp(
+        this.allayPivot.position.y,
+        idleFloat + hopY,
+        1 - Math.exp(-9 * dt)
+      );
 
-      // Fixed forward orientation + manual drag + double-click spin (zero automatic rotation)
-      const targetYaw = this.dragYaw + spinYaw;
-      const targetPitch = this.dragPitch;
-      const rotDamp = this.isDragging ? 1 - Math.exp(-20 * dt) : 1 - Math.exp(-8 * dt);
+      // Layer 2: Body orientation (subtle lean toward cursor + manual drag + 360° spin)
+      const leanDamp = 1 - Math.exp(-6 * dt);
+      const allowLean = !this.spinActive && !this.isDragging && !reduced;
+      this.bodyLeanYaw = THREE.MathUtils.lerp(this.bodyLeanYaw, allowLean ? this.targetHeadYaw * 0.28 : 0, leanDamp);
+      this.bodyLeanPitch = THREE.MathUtils.lerp(this.bodyLeanPitch, allowLean ? this.targetHeadPitch * 0.22 : 0, leanDamp);
+
+      const targetYaw = this.bodyLeanYaw + this.dragYaw + spinYaw;
+      const targetPitch = this.bodyLeanPitch + this.dragPitch;
+      const rotDamp = this.isDragging ? 1 - Math.exp(-22 * dt) : 1 - Math.exp(-10 * dt);
       this.allayPivot.rotation.y = THREE.MathUtils.lerp(this.allayPivot.rotation.y, targetYaw, rotDamp);
       this.allayPivot.rotation.x = THREE.MathUtils.lerp(this.allayPivot.rotation.x, targetPitch, rotDamp);
 
-      // Priority 3: Proximity-based head look (paused during spin or drag)
+      // Layer 3: Continuous head gaze (Head_010 bone, independent of float & idle)
       if (this.headNode && this.headBaseQuat) {
         const allowHeadLook = !this.spinActive && !this.isDragging && !reduced;
         const goalYaw = allowHeadLook ? this.targetHeadYaw : 0;
         const goalPitch = allowHeadLook ? this.targetHeadPitch : 0;
 
-        const headDamp = 1 - Math.exp(-6.5 * dt);
+        const headDamp = 1 - Math.exp(-10 * dt);
         this.currentHeadYaw = THREE.MathUtils.lerp(this.currentHeadYaw, goalYaw, headDamp);
         this.currentHeadPitch = THREE.MathUtils.lerp(this.currentHeadPitch, goalPitch, headDamp);
 
-        // Apply world-space yaw/pitch cleanly in Head_010's local bone space
         this.headNode.parent.getWorldQuaternion(this._tmpParentWorldQuat);
         this._tmpParentWorldInv.copy(this._tmpParentWorldQuat).invert();
         this._tmpEuler.set(this.currentHeadPitch, this.currentHeadYaw, 0, 'YXZ');
@@ -555,7 +580,6 @@ export class AllayCompanion {
       }
     }
 
-    // Subtle ambient cyan particles around stationary Allay
     if (this.ambientPoints && !reduced) {
       const posAttr = this.ambientPoints.geometry.getAttribute('position');
       for (let i = 0; i < this.ambientMeta.length; i++) {
@@ -571,7 +595,6 @@ export class AllayCompanion {
       posAttr.needsUpdate = true;
     }
 
-    // Double-click burst particles
     if (this.burstPoints && this.burstPoints.visible) {
       const posAttr = this.burstPoints.geometry.getAttribute('position');
       for (let i = 0; i < this.burstParticles.length; i++) {
@@ -582,7 +605,7 @@ export class AllayCompanion {
         posAttr.setXYZ(i, p.x, p.y, p.z);
       }
       posAttr.needsUpdate = true;
-      this.burstPoints.material.opacity = Math.max(0, this.burstPoints.material.opacity - dt * 1.35);
+      this.burstPoints.material.opacity = Math.max(0, this.burstPoints.material.opacity - dt * 1.45);
       if (this.burstPoints.material.opacity <= 0.01) {
         this.burstPoints.visible = false;
       }
@@ -593,6 +616,7 @@ export class AllayCompanion {
     if (this.isDestroyed) return;
     this.isDestroyed = true;
     this._stopLoop();
+    this._viewportObserver?.disconnect();
 
     window.removeEventListener('pointermove', this._onGlobalPointerMove);
     document.removeEventListener('mouseleave', this._onDocumentMouseLeave);
@@ -600,6 +624,7 @@ export class AllayCompanion {
     window.removeEventListener('pointerup', this._onPointerUp);
     window.removeEventListener('pointercancel', this._onPointerUp);
     this.container?.removeEventListener('dblclick', this._onDoubleClick);
+    window.removeEventListener('scroll', this._onScroll);
     window.removeEventListener('resize', this._onResize);
     document.removeEventListener('visibilitychange', this._onVisibilityChange);
     this.renderer?.domElement.removeEventListener('webglcontextlost', this._onContextLost);

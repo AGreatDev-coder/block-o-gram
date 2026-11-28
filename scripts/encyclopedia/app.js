@@ -179,7 +179,7 @@ class EncyclopediaApp {
         this.sound.playSelect();
         const cid = card.dataset.openCat;
         document.getElementById('index-view')?.classList.add('is-zooming-out');
-        setTimeout(() => this.navigate('category', cid), 180);
+        setTimeout(() => this.navigate('category', cid), 120);
       });
     });
   }
@@ -234,7 +234,7 @@ class EncyclopediaApp {
         if (sid === 'wood-logs') {
           this.sound.playSelect();
           document.getElementById('cat-view')?.classList.add('is-zooming-out');
-          setTimeout(() => this.navigate('wood-logs'), 180);
+          setTimeout(() => this.navigate('wood-logs'), 120);
         } else if (sid === 'overworld-biomes' || sid === 'nether-biomes') {
           this.sound.playSelect();
           this.navigate('biomes');
@@ -321,7 +321,7 @@ class EncyclopediaApp {
         this.sound.playSelect();
         this._hideTooltip();
         document.getElementById('wood-view')?.classList.add('is-zooming-out');
-        setTimeout(() => this.navigate('detail', fid), 180);
+        setTimeout(() => this.navigate('detail', fid), 120);
       });
     });
   }
