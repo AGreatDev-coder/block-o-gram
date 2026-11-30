@@ -20,6 +20,8 @@ class EncyclopediaApp {
     this.navViewBtns = Array.from(document.querySelectorAll('[data-nav-view]'));
     this.navCatBtns = Array.from(document.querySelectorAll('[data-nav-cat]'));
     this.soundBtn = document.getElementById('btn-sound-toggle');
+    this.mobileToggle = document.getElementById('nav-mobile-toggle');
+    this.navListEl = document.getElementById('ency-nav-list');
     this.recipeModal = new RecipeModal();
 
     this.activeView = 'index';
@@ -38,9 +40,15 @@ class EncyclopediaApp {
   }
 
   _bindNav() {
+    this.mobileToggle?.addEventListener('click', () => {
+      const open = this.navListEl?.classList.toggle('is-open');
+      this.mobileToggle.setAttribute('aria-expanded', String(Boolean(open)));
+    });
+
     this.navViewBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         this.sound.playClick();
+        this.navListEl?.classList.remove('is-open');
         this.navigate(btn.dataset.navView);
       });
     });
@@ -48,6 +56,7 @@ class EncyclopediaApp {
     this.navCatBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         this.sound.playClick();
+        this.navListEl?.classList.remove('is-open');
         this.navigate('category', btn.dataset.navCat);
       });
     });
@@ -113,6 +122,7 @@ class EncyclopediaApp {
     this.viewer3D = null;
 
     this.activeView = view;
+    document.body.classList.toggle('is-intro-mode', view === 'index');
     if (view === 'category') this.activeCategoryId = param;
     if (view === 'detail') this.activeFamilyId = param;
     this._setActiveNav(view, this.activeCategoryId);
@@ -138,7 +148,7 @@ class EncyclopediaApp {
   }
 
   _renderMainIndex() {
-    this._renderBreadcrumbs([{ label: 'ENCYCLOPEDIA INDEX' }]);
+    this._renderBreadcrumbs([{ label: '01 / WORLD ARCHIVE INDEX' }]);
 
     const cards = this.categories
       .map(
@@ -147,7 +157,7 @@ class EncyclopediaApp {
         <div class="category-card-top">
           <span class="category-num">${cat.number}</span>
           <span class="category-status ${cat.status === 'active' ? 'category-status--active' : ''}">
-            ${cat.status === 'active' ? 'ACTIVE ARCHIVE' : 'EXPANSION SLOT'}
+            ${cat.status === 'active' ? 'ACTIVE ARCHIVE' : 'REGISTRY SLOT'}
           </span>
         </div>
         <div class="category-visual">
@@ -162,16 +172,47 @@ class EncyclopediaApp {
 
     this.outlet.innerHTML = `
       <div class="ency-view" id="index-view">
-        <div class="section-head">
-          <p class="section-kicker">BLOCKOGRAM • MINECRAFT KNOWLEDGE ARCHIVE</p>
-          <h1 class="section-title">ENCYCLOPEDIA INDEX</h1>
-          <p class="section-desc">
-            Select a knowledge realm below. Start with Blocks &amp; Building → Wood &amp; Logs for the complete Minecraft Java Edition 26.3 wood &amp; stem database.
-          </p>
-        </div>
-        <div class="category-grid">${cards}</div>
+        <section class="archive-intro-hero">
+          <div class="archive-intro-copy">
+            <span class="tech-kicker">BLOCKOGRAM / WORLD ARCHIVE</span>
+            <h1 class="archive-hero-title">THE ENCYCLOPEDIA</h1>
+            <p class="archive-hero-desc">
+              An atmospheric digital archive documenting Minecraft Java Edition 26.3 — from timber families, mineral veins, and biomes to crafting mechanics.
+            </p>
+            <div class="archive-hero-actions">
+              <button type="button" class="btn-voxel-primary" id="hero-explore-btn">EXPLORE THE ARCHIVE</button>
+              <button type="button" class="btn-voxel-secondary" id="hero-biomes-btn">DISCOVER THE WORLD</button>
+            </div>
+            <div class="archive-coords-bar">
+              <span>XYZ: <strong>263 / 64 / -118</strong></span>
+              <span>EDITION: <strong>JAVA 26.3</strong></span>
+              <span>FAMILIES: <strong>12 LOGS / 60 VARIANTS</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <section id="archive-categories-section" class="archive-section-wrap">
+          <div class="section-head">
+            <span class="tech-kicker">ARCHIVE DIRECTORY • 01 — 06</span>
+            <h2 class="section-title">KNOWLEDGE REALMS</h2>
+            <p class="section-desc">
+              Select a realm below to inspect verified block registries, mineral veins, biomes, and crafting systems.
+            </p>
+          </div>
+          <div class="category-grid">${cards}</div>
+        </section>
       </div>
     `;
+
+    document.getElementById('hero-explore-btn')?.addEventListener('click', () => {
+      this.sound.playSelect();
+      document.getElementById('archive-categories-section')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('hero-biomes-btn')?.addEventListener('click', () => {
+      this.sound.playSelect();
+      this.navigate('biomes');
+    });
 
     this.outlet.querySelectorAll('[data-open-cat]').forEach((card) => {
       card.addEventListener('mouseenter', () => this.sound.playHover());
@@ -191,34 +232,62 @@ class EncyclopediaApp {
       { label: cat.title },
     ]);
 
+    const useInventorySlots =
+      categoryId === 'ores-minerals' ||
+      categoryId === 'items-materials' ||
+      categoryId === 'mobs-creatures';
+
+    const pillClass =
+      categoryId === 'ores-minerals'
+        ? 'tag-pill--cyan'
+        : categoryId === 'items-materials'
+        ? 'tag-pill--amber'
+        : categoryId === 'mobs-creatures'
+        ? 'tag-pill--nether'
+        : '';
+
     const subs = (cat.subcategories || [])
-      .map(
-        (sub) => `
-      <button type="button" class="category-card" data-open-sub="${sub.id}" data-sub-status="${sub.status}">
-        <div class="category-card-top">
-          <span class="category-status ${sub.status === 'active' ? 'category-status--active' : ''}">
-            ${sub.countLabel}
-          </span>
-        </div>
-        <div class="category-visual">
-          <img src="${sub.icon}" alt="${sub.title}" class="category-icon" loading="lazy" />
-        </div>
-        <h2 class="category-title">${sub.title}</h2>
-        <p class="category-desc">${sub.description}</p>
-        <span class="category-enter">${sub.status === 'active' ? 'OPEN EXPLORER →' : 'FUTURE EXPANSION'}</span>
-      </button>`
-      )
+      .map((sub) => {
+        if (useInventorySlots) {
+          return `
+            <button type="button" class="inventory-card" data-open-sub="${sub.id}" data-sub-status="${sub.status}">
+              <div class="mc-inv-slot">
+                <img src="${sub.icon}" alt="${sub.title}" loading="lazy" />
+              </div>
+              <div style="min-width:0;flex:1;">
+                <span class="tag-pill ${pillClass}" style="margin-bottom:6px;display:inline-block;">${sub.countLabel}</span>
+                <h2 class="category-title" style="font-size:0.96rem;margin-bottom:4px;">${sub.title}</h2>
+                <p class="category-desc" style="margin:0;font-size:0.82rem;">${sub.description}</p>
+              </div>
+            </button>
+          `;
+        }
+        return `
+          <button type="button" class="category-card" data-open-sub="${sub.id}" data-sub-status="${sub.status}">
+            <div class="category-card-top">
+              <span class="category-status ${sub.status === 'active' ? 'category-status--active' : ''}">
+                ${sub.countLabel}
+              </span>
+            </div>
+            <div class="category-visual">
+              <img src="${sub.icon}" alt="${sub.title}" class="category-icon" loading="lazy" />
+            </div>
+            <h2 class="category-title">${sub.title}</h2>
+            <p class="category-desc">${sub.description}</p>
+            <span class="category-enter">${sub.status === 'active' ? 'OPEN EXPLORER →' : 'REGISTRY SLOT'}</span>
+          </button>`;
+      })
       .join('');
 
     this.outlet.innerHTML = `
       <div class="ency-view" id="cat-view">
         <button type="button" class="detail-back-btn" id="cat-back-btn">← BACK TO ENCYCLOPEDIA INDEX</button>
         <div class="section-head">
-          <p class="section-kicker">CATEGORY ${cat.number} • ${cat.subtitle}</p>
+          <span class="tech-kicker">CATEGORY ${cat.number} • ${cat.subtitle}</span>
           <h1 class="section-title">${cat.title}</h1>
           <p class="section-desc">${cat.description}</p>
         </div>
-        <div class="category-grid">${subs}</div>
+        <div class="${useInventorySlots ? 'inventory-grid' : 'category-grid'}">${subs}</div>
       </div>
     `;
 
@@ -670,24 +739,35 @@ class EncyclopediaApp {
       { label: 'BIOMES & DIMENSIONS' },
     ]);
     if (!this.biomes.length) this.biomes = await this.api.getBiomes();
+    const biomeBanners = [
+      'assets/images/enchanted-forest-archive-bg.jpg',
+      'assets/slides/01-bamboo-sanctuary.jpg',
+      'assets/slides/02-snowy-peaks.jpg',
+      'assets/slides/04-nether-cavern.jpg',
+      'assets/slides/05-cherry-grove.jpg',
+    ];
     this.outlet.innerHTML = `
-      <div class="ency-view">
+      <div class="ency-view archive-section-wrap">
         <div class="section-head">
-          <p class="section-kicker">WORLD GENERATION • JAVA 26.3</p>
+          <span class="tech-kicker">WORLD ATLAS • JAVA 26.3</span>
           <h1 class="section-title">BIOMES &amp; DIMENSIONS</h1>
           <p class="section-desc">Verified Overworld and Nether biomes where each wood and stem family generates naturally.</p>
         </div>
-        <div class="recipe-grid">
+        <div class="biome-atlas-grid">
           ${this.biomes
-            .map(
-              (b) => `
-            <div class="panel-box">
-              <span class="tag-pill ${b.dimension === 'nether' ? 'tag-pill--nether' : 'tag-pill--overworld'}">${b.dimension}</span>
-              <h3 class="family-card-name" style="margin-top:10px;">${formatIdLabel(b.biome_id)}</h3>
-              <p class="recipe-meta">Families: ${b.families.map(formatIdLabel).join(', ')}</p>
-              <p class="recipe-meta" style="margin-top:6px;">Context: ${b.generation_contexts.map(formatIdLabel).join(', ')}</p>
-            </div>`
-            )
+            .map((b, idx) => {
+              const banner = b.dimension === 'nether' ? 'assets/slides/04-nether-cavern.jpg' : biomeBanners[idx % biomeBanners.length];
+              return `
+            <article class="biome-atlas-card">
+              <div class="biome-atlas-banner" style="background-image:url('${banner}')"></div>
+              <div class="biome-atlas-body">
+                <span class="tag-pill ${b.dimension === 'nether' ? 'tag-pill--nether' : 'tag-pill--overworld'}">${b.dimension}</span>
+                <h3 class="family-card-name" style="margin-top:10px;">${formatIdLabel(b.biome_id)}</h3>
+                <p class="recipe-meta">Families: ${b.families.map(formatIdLabel).join(', ')}</p>
+                <p class="recipe-meta" style="margin-top:6px;">Context: ${b.generation_contexts.map(formatIdLabel).join(', ')}</p>
+              </div>
+            </article>`;
+            })
             .join('')}
         </div>
       </div>
@@ -734,14 +814,17 @@ class EncyclopediaApp {
       { label: 'SEARCH' },
     ]);
     this.outlet.innerHTML = `
-      <div class="ency-view">
+      <div class="ency-view archive-section-wrap">
         <div class="section-head">
-          <p class="section-kicker">DATABASE QUERY</p>
-          <h1 class="section-title">SEARCH &amp; FILTERS</h1>
-          <p class="section-desc">Search across all 12 wood families, 60 block variants, Minecraft IDs, biomes, dimensions, and recipes.</p>
+          <span class="tech-kicker">ARCHIVE TERMINAL // DATABASE QUERY</span>
+          <h1 class="section-title">SEARCH &amp; REGISTRY FILTERS</h1>
+          <p class="section-desc">Query across all 12 wood families, 60 block variants, Minecraft IDs, biomes, dimensions, and recipes.</p>
         </div>
-        <div class="search-bar-row">
-          <input id="search-q" type="search" class="search-input" placeholder="Search Oak, stripped_cherry_log, nether..." />
+        <div class="terminal-bar">
+          <div class="terminal-prompt">
+            <span class="terminal-prefix">&gt;_</span>
+            <input id="search-q" type="search" class="search-input" placeholder="QUERY: oak, stripped_cherry_log, nether..." />
+          </div>
           <select id="filter-dim" class="filter-select">
             <option value="">All Dimensions</option>
             <option value="overworld">Overworld</option>

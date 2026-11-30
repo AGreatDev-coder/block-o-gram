@@ -3,8 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLOCKOGRAM — Minecraft Knowledge Encyclopedia</title>
-  <link rel="preload" as="font" href="assets/fonts/BlockopediaPixel.ttf" type="font/ttf" crossorigin />
+  <title>BLOCKOGRAM — Enchanted Voxel Archive</title>
+  <meta name="description" content="BLOCKOGRAM Enchanted Voxel Archive — Minecraft Java Edition 26.3 Encyclopedia." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="preload" as="image" href="assets/images/enchanted-forest-archive-bg.jpg" />
   <link rel="stylesheet" href="styles/encyclopedia.css" />
 
   <script type="importmap">
@@ -16,24 +24,42 @@
     }
   </script>
 </head>
-<body>
-  <header class="ency-header">
-    <a href="index.html" class="ency-brand">
-      <span class="ency-brand-title">BLOCKOGRAM</span>
-      <span class="ency-brand-badge">JAVA 26.3</span>
-    </a>
+<body class="archive-body is-intro-mode">
+  <!-- Full-Bleed Primary Environmental Forest Backdrop -->
+  <div id="archive-forest-bg" class="archive-forest-bg" aria-hidden="true"></div>
+  <div class="archive-atmosphere-vignette" aria-hidden="true"></div>
 
-    <nav class="ency-nav" aria-label="Encyclopedia Navigation">
-      <button type="button" class="ency-nav-btn is-active" data-nav-view="index">Index</button>
-      <button type="button" class="ency-nav-btn" data-nav-cat="blocks-building">Blocks</button>
-      <button type="button" class="ency-nav-btn" data-nav-cat="ores-minerals">Ores</button>
-      <button type="button" class="ency-nav-btn" data-nav-cat="items-materials">Items</button>
-      <button type="button" class="ency-nav-btn" data-nav-cat="mobs-creatures">Mobs</button>
-      <button type="button" class="ency-nav-btn" data-nav-view="biomes">Biomes</button>
-      <button type="button" class="ency-nav-btn" data-nav-view="recipes">Crafting</button>
-      <button type="button" class="ency-nav-btn" data-nav-view="search">Search</button>
-      <button type="button" class="ency-nav-btn" id="btn-sound-toggle" aria-pressed="false">SFX: OFF</button>
-    </nav>
+  <!-- Compact Obsidian Archive Top Navigation -->
+  <header class="ency-header">
+    <div class="ency-header-inner">
+      <a href="index.html" class="ency-brand">
+        <span class="ency-brand-mark" aria-hidden="true"></span>
+        <span class="ency-brand-title">BLOCKOGRAM</span>
+        <span class="ency-brand-badge">JAVA 26.3</span>
+      </a>
+
+      <button
+        type="button"
+        id="nav-mobile-toggle"
+        class="ency-mobile-toggle"
+        aria-expanded="false"
+        aria-controls="ency-nav-list"
+      >
+        MENU
+      </button>
+
+      <nav id="ency-nav-list" class="ency-nav" aria-label="Encyclopedia Navigation">
+        <button type="button" class="ency-nav-btn is-active" data-nav-view="index"><span class="nav-num">01</span>Index</button>
+        <button type="button" class="ency-nav-btn" data-nav-cat="blocks-building"><span class="nav-num">02</span>Blocks</button>
+        <button type="button" class="ency-nav-btn" data-nav-cat="ores-minerals"><span class="nav-num">03</span>Ores</button>
+        <button type="button" class="ency-nav-btn" data-nav-cat="items-materials"><span class="nav-num">04</span>Items</button>
+        <button type="button" class="ency-nav-btn" data-nav-cat="mobs-creatures"><span class="nav-num">05</span>Mobs</button>
+        <button type="button" class="ency-nav-btn" data-nav-view="biomes"><span class="nav-num">06</span>Biomes</button>
+        <button type="button" class="ency-nav-btn" data-nav-view="recipes"><span class="nav-num">07</span>Crafting</button>
+        <button type="button" class="ency-nav-btn" data-nav-view="search"><span class="nav-num">08</span>Search</button>
+        <button type="button" class="ency-nav-btn ency-sfx-btn" id="btn-sound-toggle" aria-pressed="false">SFX: OFF</button>
+      </nav>
+    </div>
   </header>
 
   <div id="ency-breadcrumbs" class="ency-breadcrumbs" aria-label="Breadcrumb"></div>
@@ -47,7 +73,8 @@
   <div id="recipe-modal" class="recipe-modal-backdrop" role="dialog" aria-modal="true" hidden>
     <div class="recipe-modal-card">
       <button type="button" id="recipe-modal-close" class="recipe-modal-close" aria-label="Close recipe">×</button>
-      <h2 id="recipe-modal-title" class="section-title" style="font-size:1.05rem;margin-bottom:4px;"></h2>
+      <span class="tech-kicker">WORKSHOP / RECIPE INSPECTOR</span>
+      <h2 id="recipe-modal-title" class="modal-heading"></h2>
       <p id="recipe-modal-method" class="recipe-meta"></p>
 
       <div class="crafting-bench">

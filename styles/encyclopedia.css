@@ -1,30 +1,35 @@
 /* ==========================================================================
-   BLOCKOPEDIA / BLOCKOGRAM — Minecraft Java 26.3 Encyclopedia Styles
-   Symmetrical, straight-aligned obsidian & charcoal Minecraft knowledge archive
+   BLOCKOGRAM — ENCHANTED VOXEL ARCHIVE
+   Design Language: Voxel Cyber-Editorial / Obsidian Archive
    ========================================================================== */
 
-@font-face {
-  font-family: 'Blockopedia Pixel';
-  src: url('../assets/fonts/BlockopediaPixel.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
-  --bg-void: #07090c;
-  --bg-obsidian: #0c1016;
-  --bg-panel: #11161d;
-  --bg-elevated: #171e28;
-  --border-stone: #28323f;
-  --border-highlight: #3a4758;
-  --mc-green: #6ee458;
-  --mc-green-dim: rgba(110, 228, 88, 0.14);
-  --mc-cyan: #52e5ff;
-  --mc-amber: #f5b95e;
-  --text-main: #edf2f7;
-  --text-muted: #9aa7b8;
-  --font-pixel: 'Blockopedia Pixel', 'Courier New', monospace;
+  /* Backgrounds & Surfaces */
+  --bg-obsidian: #111317;
+  --bg-void: #08090d;
+  --bg-panel: #0e1111;
+  --bg-slate: #181d26;
+  --surface-low: #1a1c20;
+  --surface-med: #1e2024;
+  --surface-high: #282a2e;
+
+  /* Accents */
+  --emerald: #3ce35b;
+  --bright-grass: #6eff7c;
+  --cyan: #7bd0ff;
+  --amber: #f7be1e;
+  --redstone: #ef4444;
+
+  /* Typography & Borders */
+  --text-primary: #e2e2e8;
+  --text-warm: #ece7db;
+  --text-muted: #bbcbb6;
+  --border-tech: rgba(226, 226, 232, 0.12);
+  --border-strong: rgba(226, 226, 232, 0.22);
+
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
 }
 
 *,
@@ -38,105 +43,191 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background:
-    linear-gradient(rgba(110, 228, 88, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(110, 228, 88, 0.025) 1px, transparent 1px),
-    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(110, 228, 88, 0.07) 0%, transparent 65%),
-    var(--bg-void);
-  background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
-  color: var(--text-main);
-  font-family: var(--font-pixel);
-  font-synthesis: none;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
+button,
 input,
 select,
-button,
 textarea {
-  font-family: var(--font-pixel);
-  font-synthesis: none;
+  font-family: var(--font-body);
 }
 
 /* ==========================================================================
-   Top Navigation & Breadcrumbs
+   Primary Full-Bleed Forest Environmental Backdrop
+   ========================================================================== */
+.archive-forest-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('../assets/images/enchanted-forest-archive-bg.jpg');
+  background-size: cover;
+  background-position: 62% 38%;
+  background-repeat: no-repeat;
+  opacity: 0.22;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 420ms ease, transform 420ms ease;
+}
+
+body.is-intro-mode .archive-forest-bg {
+  opacity: 0.94;
+}
+
+.archive-atmosphere-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(8, 9, 13, 0.92) 0%, rgba(8, 9, 13, 0.62) 42%, rgba(8, 9, 13, 0.18) 100%),
+    linear-gradient(180deg, rgba(8, 9, 13, 0.55) 0%, rgba(8, 9, 13, 0.18) 38%, rgba(8, 9, 13, 0.96) 92%, #08090d 100%);
+  transition: background 420ms ease;
+}
+
+body:not(.is-intro-mode) .archive-atmosphere-vignette {
+  background:
+    radial-gradient(ellipse 70% 45% at 60% 0%, rgba(17, 19, 23, 0.72) 0%, rgba(8, 9, 13, 0.95) 75%),
+    linear-gradient(180deg, rgba(8, 9, 13, 0.85) 0%, rgba(17, 19, 23, 0.94) 100%);
+}
+
+/* ==========================================================================
+   Compact Technical Top Navigation
    ========================================================================== */
 .ency-header {
   position: sticky;
   top: 0;
   z-index: 40;
+  background: rgba(8, 9, 13, 0.92);
+  border-bottom: 1px solid var(--border-tech);
+}
+
+.ency-header-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 3vw, 40px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px clamp(16px, 4vw, 48px);
-  background: rgba(8, 11, 15, 0.97);
-  border-bottom: 2px solid var(--border-stone);
 }
 
 .ency-brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   text-decoration: none;
-  color: #ffffff;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.ency-brand-mark {
+  width: 12px;
+  height: 12px;
+  background: var(--emerald);
+  box-shadow: 4px 4px 0 rgba(60, 227, 91, 0.25);
 }
 
 .ency-brand-title {
-  font-size: 0.95rem;
-  letter-spacing: 0.1em;
-  color: #ffffff;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
 }
 
 .ency-brand-badge {
-  padding: 4px 8px;
-  background: var(--mc-green-dim);
-  border: 1px solid rgba(110, 228, 88, 0.5);
-  font-size: 0.54rem;
-  color: var(--mc-green);
+  padding: 2px 7px;
+  background: rgba(60, 227, 91, 0.12);
+  border: 1px solid rgba(60, 227, 91, 0.45);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--emerald);
+}
+
+.ency-mobile-toggle {
+  display: none;
+  padding: 7px 12px;
+  background: var(--surface-low);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
 }
 
 .ency-nav {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 
 .ency-nav-btn {
-  padding: 8px 13px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-stone);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--text-muted);
-  font-size: 0.6rem;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: transform 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out, background-color 160ms ease-out;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.nav-num {
+  color: rgba(187, 203, 182, 0.45);
+  font-size: 0.65rem;
 }
 
 .ency-nav-btn:hover {
-  transform: translateY(-1px);
-  border-color: var(--mc-green);
-  color: #ffffff;
+  color: var(--text-primary);
+  background: var(--surface-low);
+  border-color: var(--border-tech);
 }
 
 .ency-nav-btn.is-active {
-  background: linear-gradient(180deg, #4b9a35 0%, #367625 100%);
-  border-color: var(--mc-green);
-  color: #ffffff;
+  background: rgba(60, 227, 91, 0.14);
+  border-color: var(--emerald);
+  color: var(--bright-grass);
 }
 
+.ency-nav-btn.is-active .nav-num {
+  color: var(--emerald);
+}
+
+.ency-sfx-btn {
+  margin-left: 6px;
+  border-color: var(--border-tech);
+  background: var(--bg-panel);
+}
+
+/* ==========================================================================
+   Breadcrumbs & Main Container
+   ========================================================================== */
 .ency-breadcrumbs {
+  position: relative;
+  z-index: 10;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 10px clamp(16px, 3vw, 40px);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 10px clamp(16px, 4vw, 48px);
-  background: var(--bg-obsidian);
-  border-bottom: 1px solid #1e2631;
-  font-size: 0.56rem;
-  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--border-tech);
+  background: rgba(14, 17, 17, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
@@ -144,8 +235,9 @@ textarea {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--mc-green);
-  font-size: 0.56rem;
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   cursor: pointer;
 }
 
@@ -154,69 +246,179 @@ textarea {
 }
 
 .ency-main {
-  max-width: 1320px;
+  position: relative;
+  z-index: 10;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: clamp(24px, 3.5vw, 44px) clamp(16px, 4vw, 48px) 84px;
+  padding: 0 clamp(16px, 3vw, 40px) 84px;
 }
 
-/* ==========================================================================
-   View Transitions (Clean, Straight, Fast)
-   ========================================================================== */
 .ency-view {
-  animation: view-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: archive-fade-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ency-view.is-zooming-out {
-  transform: scale(1.02);
+  transform: scale(1.015);
   opacity: 0;
   transition: transform 130ms ease-out, opacity 130ms ease-out;
 }
 
-@keyframes view-fade-in {
+@keyframes archive-fade-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 /* ==========================================================================
-   Section Headers
+   06. Editorial Forest Introduction Hero (Index View)
    ========================================================================== */
+.archive-intro-hero {
+  position: relative;
+  min-height: calc(100vh - 110px);
+  display: grid;
+  grid-template-columns: minmax(320px, 600px) 1fr;
+  align-items: end;
+  padding: 40px 0 56px;
+}
+
+.archive-intro-copy {
+  padding: 32px;
+  background: linear-gradient(180deg, rgba(14, 17, 17, 0.86) 0%, rgba(8, 9, 13, 0.94) 100%);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--emerald);
+}
+
+.tech-kicker {
+  display: inline-block;
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--emerald);
+}
+
+.archive-hero-title {
+  margin: 0 0 16px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 4.8vw, 4.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--text-warm);
+}
+
+.archive-hero-desc {
+  margin: 0 0 26px;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.archive-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.archive-coords-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-tech);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.archive-coords-bar span strong {
+  color: var(--cyan);
+  font-weight: 400;
+}
+
+/* Primary & Secondary Voxel Buttons */
+.btn-voxel-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  background: var(--emerald);
+  border: 1px solid var(--bright-grass);
+  color: var(--bg-void);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.btn-voxel-primary:hover {
+  background: var(--bright-grass);
+  box-shadow: 0 0 22px rgba(60, 227, 91, 0.38);
+  transform: translateY(-1px);
+}
+
+.btn-voxel-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  color: var(--text-warm);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.btn-voxel-secondary:hover {
+  border-color: var(--emerald);
+  color: var(--bright-grass);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Section Headers & Grids
+   ========================================================================== */
+.archive-section-wrap {
+  padding-top: 36px;
+}
+
 .section-head {
   margin-bottom: 28px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #1e2631;
-}
-
-.section-kicker {
-  margin: 0 0 8px;
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  color: var(--mc-green);
-  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-tech);
 }
 
 .section-title {
-  margin: 0 0 10px;
-  font-size: clamp(1.3rem, 2.6vw, 2rem);
-  line-height: 1.3;
-  letter-spacing: 0.06em;
-  color: #ffffff;
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+  letter-spacing: -0.02em;
+  color: var(--text-warm);
 }
 
 .section-desc {
   margin: 0;
   max-width: 780px;
-  font-size: 0.72rem;
-  line-height: 1.8;
+  font-size: 0.96rem;
+  line-height: 1.6;
   color: var(--text-muted);
 }
 
-/* ==========================================================================
-   Symmetrical 3x2 Category Explorer Grid
-   ========================================================================== */
+/* Symmetrical 3x2 Category Grid */
 .category-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 18px;
 }
 
 .category-card {
@@ -225,71 +427,65 @@ textarea {
   flex-direction: column;
   height: 100%;
   padding: 22px;
-  background: linear-gradient(180deg, #141a22 0%, #0d1117 100%);
-  border: 2px solid var(--border-stone);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 24px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, var(--surface-low) 0%, var(--bg-panel) 100%);
+  border: 1px solid var(--border-tech);
   text-align: left;
   color: inherit;
   cursor: pointer;
-  transition:
-    transform 180ms ease-out,
-    border-color 180ms ease-out,
-    box-shadow 180ms ease-out;
+  transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
 }
 
 .category-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--mc-green);
-  box-shadow:
-    inset 0 1px 0 rgba(110, 228, 88, 0.22),
-    0 16px 32px rgba(0, 0, 0, 0.65),
-    0 0 20px rgba(110, 228, 88, 0.18);
+  transform: translateY(-3px);
+  border-color: var(--emerald);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(60, 227, 91, 0.16);
 }
 
 .category-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
   margin-bottom: 16px;
 }
 
 .category-num {
-  font-size: 1.15rem;
-  color: var(--mc-green);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--emerald);
 }
 
 .category-status {
-  padding: 4px 8px;
-  font-size: 0.5rem;
-  border: 1px solid var(--border-stone);
-  background: rgba(255, 255, 255, 0.03);
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  border: 1px solid var(--border-tech);
   color: var(--text-muted);
+  background: var(--bg-obsidian);
 }
 
 .category-status--active {
-  border-color: rgba(110, 228, 88, 0.55);
-  color: var(--mc-green);
-  background: var(--mc-green-dim);
+  border-color: rgba(60, 227, 91, 0.5);
+  color: var(--emerald);
+  background: rgba(60, 227, 91, 0.1);
 }
 
 .category-visual {
-  height: 112px;
+  height: 108px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 16px;
-  background: radial-gradient(circle, rgba(110, 228, 88, 0.08) 0%, rgba(7, 9, 12, 0.6) 78%);
-  border: 1px solid #1e2631;
+  background: var(--bg-void);
+  border: 1px solid var(--border-tech);
 }
 
 .category-icon {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
-  transition: transform 200ms ease-out;
+  transition: transform 180ms ease-out;
 }
 
 .category-card:hover .category-icon {
@@ -298,30 +494,31 @@ textarea {
 
 .category-title {
   margin: 0 0 8px;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  color: #ffffff;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+  color: var(--text-warm);
 }
 
 .category-desc {
   margin: 0 0 18px;
-  font-size: 0.62rem;
-  line-height: 1.75;
+  font-size: 0.9rem;
+  line-height: 1.55;
   color: var(--text-muted);
   flex: 1;
 }
 
 .category-enter {
   padding-top: 12px;
-  border-top: 1px solid #1e2631;
-  font-size: 0.58rem;
-  letter-spacing: 0.06em;
-  color: var(--mc-green);
-  transition: color 160ms ease-out;
+  border-top: 1px solid var(--border-tech);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--emerald);
 }
 
 /* ==========================================================================
-   Symmetrical 4x3 Wood & Logs Grid (12 Families)
+   Symmetrical 4x3 Wood & Logs Grid
    ========================================================================== */
 .families-grid {
   display: grid;
@@ -330,48 +527,40 @@ textarea {
 }
 
 .family-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
   padding: 18px;
-  background: linear-gradient(180deg, #141a22 0%, #0d1117 100%);
-  border: 2px solid var(--border-stone);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 24px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(180deg, var(--surface-low) 0%, var(--bg-panel) 100%);
+  border: 1px solid var(--border-tech);
   cursor: pointer;
   text-align: left;
   color: inherit;
-  transition:
-    transform 180ms ease-out,
-    border-color 180ms ease-out,
-    box-shadow 180ms ease-out;
+  transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
 }
 
 .family-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--mc-green);
-  box-shadow:
-    inset 0 1px 0 rgba(110, 228, 88, 0.2),
-    0 16px 32px rgba(0, 0, 0, 0.65),
-    0 0 18px rgba(110, 228, 88, 0.18);
+  transform: translateY(-3px);
+  border-color: var(--emerald);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 16px rgba(60, 227, 91, 0.16);
 }
 
 .family-card-visual {
-  height: 124px;
+  height: 120px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 14px;
-  background: radial-gradient(circle, rgba(110, 228, 88, 0.07) 0%, rgba(7, 9, 12, 0.6) 78%);
-  border: 1px solid #1e2631;
+  background: var(--bg-void);
+  border: 1px solid var(--border-tech);
 }
 
 .family-card-img {
-  width: 84px;
-  height: 94px;
+  width: 80px;
+  height: 92px;
   object-fit: contain;
   image-rendering: pixelated;
-  transition: transform 200ms ease-out;
+  transition: transform 180ms ease-out;
 }
 
 .family-card:hover .family-card-img {
@@ -387,73 +576,86 @@ textarea {
 }
 
 .tag-pill {
-  padding: 3px 7px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-stone);
-  font-size: 0.5rem;
-  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-tech);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
-.tag-pill--nether {
-  border-color: rgba(244, 114, 182, 0.5);
-  color: #f9a8d4;
+.tag-pill--overworld {
+  border-color: rgba(60, 227, 91, 0.45);
+  color: var(--emerald);
 }
 
-.tag-pill--overworld {
-  border-color: rgba(110, 228, 88, 0.45);
-  color: var(--mc-green);
+.tag-pill--nether {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.tag-pill--cyan {
+  border-color: rgba(123, 208, 255, 0.45);
+  color: var(--cyan);
+}
+
+.tag-pill--amber {
+  border-color: rgba(247, 190, 30, 0.5);
+  color: var(--amber);
 }
 
 .family-card-name {
-  margin: 0 0 6px;
-  font-size: 0.88rem;
-  color: #ffffff;
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--text-warm);
 }
 
 .family-card-biome {
   margin: 0 0 8px;
-  font-size: 0.58rem;
-  color: var(--mc-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--cyan);
 }
 
 .family-card-desc {
   margin: 0 0 14px;
-  font-size: 0.6rem;
-  line-height: 1.7;
+  font-size: 0.88rem;
+  line-height: 1.5;
   color: var(--text-muted);
   flex: 1;
 }
 
 .family-card-cta {
   padding-top: 10px;
-  border-top: 1px solid #1e2631;
-  font-size: 0.56rem;
-  letter-spacing: 0.06em;
-  color: var(--mc-green);
+  border-top: 1px solid var(--border-tech);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--emerald);
 }
 
 /* ==========================================================================
-   Family Detail Header, 3D Block Viewer, 5-Variant Explorer & Structured Sections
+   Block Registry Detail Page & 3D Viewer
    ========================================================================== */
 .detail-back-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 20px;
+  margin: 24px 0 18px;
   padding: 8px 14px;
   background: var(--bg-panel);
-  border: 1px solid var(--border-stone);
-  color: var(--text-main);
-  font-size: 0.58rem;
+  border: 1px solid var(--border-tech);
+  color: var(--text-warm);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   cursor: pointer;
-  transition: border-color 160ms ease-out, color 160ms ease-out;
 }
 
 .detail-back-btn:hover {
-  border-color: var(--mc-green);
-  color: var(--mc-green);
+  border-color: var(--emerald);
+  color: var(--emerald);
 }
 
 .detail-header-card {
@@ -461,10 +663,11 @@ textarea {
   grid-template-columns: 112px 1fr;
   align-items: center;
   gap: 20px;
-  padding: 20px;
-  margin-bottom: 24px;
-  background: linear-gradient(180deg, #141a22 0%, #0d1117 100%);
-  border: 2px solid var(--border-stone);
+  padding: 22px;
+  margin-bottom: 22px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-tech);
+  border-left: 3px solid var(--emerald);
 }
 
 .detail-header-visual {
@@ -473,8 +676,8 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #090c10;
-  border: 1px solid #1e2631;
+  background: var(--bg-void);
+  border: 1px solid var(--border-tech);
 }
 
 .detail-header-img {
@@ -486,19 +689,17 @@ textarea {
 
 .detail-hero {
   display: grid;
-  grid-template-columns: minmax(320px, 470px) 1fr;
-  gap: 24px;
-  margin-bottom: 28px;
+  grid-template-columns: minmax(320px, 480px) 1fr;
+  gap: 22px;
+  margin-bottom: 24px;
   align-items: stretch;
 }
 
-/* Straight Rectangular 3D Viewer */
 .viewer-panel {
-  position: relative;
   display: flex;
   flex-direction: column;
-  background: #0a0e13;
-  border: 2px solid var(--border-stone);
+  background: var(--bg-void);
+  border: 1px solid var(--border-tech);
   overflow: hidden;
 }
 
@@ -506,8 +707,8 @@ textarea {
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: 330px;
-  background: radial-gradient(circle at 50% 45%, #16202a 0%, #090c10 100%);
+  min-height: 340px;
+  background: radial-gradient(circle at 50% 45%, var(--bg-slate) 0%, var(--bg-void) 100%);
   touch-action: none;
   cursor: grab;
 }
@@ -534,23 +735,25 @@ textarea {
 
 .viewer-zoom-badge {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 12px;
+  right: 12px;
   padding: 4px 8px;
-  background: rgba(8, 11, 15, 0.85);
-  border: 1px solid var(--border-stone);
-  font-size: 0.54rem;
-  color: var(--mc-cyan);
+  background: rgba(8, 9, 13, 0.88);
+  border: 1px solid var(--border-tech);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--cyan);
 }
 
 .viewer-hint-badge {
   position: absolute;
-  bottom: 10px;
-  left: 10px;
+  bottom: 12px;
+  left: 12px;
   padding: 4px 8px;
-  background: rgba(8, 11, 15, 0.82);
-  border: 1px solid #1e2631;
-  font-size: 0.5rem;
+  background: rgba(8, 9, 13, 0.85);
+  border: 1px solid var(--border-tech);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
   color: var(--text-muted);
 }
 
@@ -562,7 +765,7 @@ textarea {
   gap: 8px;
   padding: 10px 12px;
   background: var(--bg-panel);
-  border-top: 1px solid var(--border-stone);
+  border-top: 1px solid var(--border-tech);
 }
 
 .viewer-btn-group {
@@ -572,37 +775,38 @@ textarea {
 }
 
 .viewer-btn {
-  padding: 6px 9px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-stone);
-  color: var(--text-main);
-  font-size: 0.52rem;
+  padding: 6px 10px;
+  background: var(--surface-low);
+  border: 1px solid var(--border-tech);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   cursor: pointer;
-  transition: border-color 140ms ease-out, color 140ms ease-out;
 }
 
 .viewer-btn:hover,
 .viewer-btn.is-active {
-  border-color: var(--mc-green);
-  color: var(--mc-green);
+  border-color: var(--emerald);
+  color: var(--emerald);
 }
 
-/* Structured Panels & Info Cells */
+/* Panels & Technical Data Cells */
 .panel-box {
   display: flex;
   flex-direction: column;
   padding: 20px;
   background: var(--bg-panel);
-  border: 2px solid var(--border-stone);
+  border: 1px solid var(--border-tech);
 }
 
 .panel-heading {
   margin: 0 0 14px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #1e2631;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: var(--mc-green);
+  border-bottom: 1px solid var(--border-tech);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  color: var(--emerald);
   text-transform: uppercase;
 }
 
@@ -614,28 +818,28 @@ textarea {
 
 .info-cell {
   padding: 12px;
-  background: #0a0d12;
-  border: 1px solid #1e2631;
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-tech);
 }
 
 .info-label {
   display: block;
-  margin-bottom: 6px;
-  font-size: 0.5rem;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   color: var(--text-muted);
   text-transform: uppercase;
 }
 
 .info-value {
-  font-size: 0.64rem;
-  line-height: 1.65;
-  color: #ffffff;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-primary);
   word-break: break-word;
 }
 
-/* Equal-Sized 5-Variant Explorer */
 .variants-section {
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .variants-strip {
@@ -651,57 +855,134 @@ textarea {
   min-height: 96px;
   padding: 14px;
   background: var(--bg-panel);
-  border: 2px solid var(--border-stone);
+  border: 1px solid var(--border-tech);
   text-align: left;
   color: inherit;
   cursor: pointer;
-  transition: border-color 160ms ease-out, transform 160ms ease-out, background-color 160ms ease-out;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .variant-btn:hover {
-  transform: translateY(-2px);
-  border-color: rgba(110, 228, 88, 0.65);
+  border-color: rgba(60, 227, 91, 0.65);
 }
 
 .variant-btn.is-active {
-  border-color: var(--mc-green);
-  background: rgba(110, 228, 88, 0.09);
+  border-color: var(--emerald);
+  background: rgba(60, 227, 91, 0.08);
 }
 
 .variant-index {
-  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--emerald);
   margin-bottom: 6px;
-  font-size: 0.48rem;
-  color: var(--mc-green);
 }
 
 .variant-title {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 0.64rem;
-  line-height: 1.45;
-  color: #ffffff;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text-warm);
+  margin-bottom: 4px;
 }
 
 .variant-id {
-  display: block;
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--mc-cyan);
+  color: var(--cyan);
   word-break: break-all;
 }
 
-/* Symmetrical 2-Column Information Sections */
 .detail-sections-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 /* ==========================================================================
-   Recipes, Mechanics, Biomes & Search
+   Category-Specific Views: Ores, Items, Mobs, Biomes, Crafting, Search
    ========================================================================== */
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.inventory-card {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  background: var(--surface-low);
+  border: 1px solid var(--border-tech);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.inventory-card:hover,
+.inventory-card.is-active {
+  border-color: var(--emerald);
+  background: var(--surface-med);
+}
+
+/* Authentic 64px Square Minecraft Inventory Slot */
+.mc-inv-slot {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-void);
+  border-top: 2px solid #050608;
+  border-left: 2px solid #050608;
+  border-right: 2px solid var(--surface-high);
+  border-bottom: 2px solid var(--surface-high);
+}
+
+.mc-inv-slot img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.biome-atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.biome-atlas-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-tech);
+  overflow: hidden;
+}
+
+.biome-atlas-banner {
+  height: 180px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  border-bottom: 1px solid var(--border-tech);
+}
+
+.biome-atlas-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(8, 9, 13, 0.9) 100%);
+}
+
+.biome-atlas-body {
+  padding: 18px 20px 20px;
+}
+
 .filter-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -717,54 +998,85 @@ textarea {
 
 .recipe-card {
   padding: 16px;
-  background: var(--bg-panel);
-  border: 2px solid var(--border-stone);
+  background: var(--surface-low);
+  border: 1px solid var(--border-tech);
   text-align: left;
   color: inherit;
   cursor: pointer;
-  transition: border-color 160ms ease-out, transform 160ms ease-out;
+  transition: border-color 150ms ease, transform 150ms ease;
 }
 
 .recipe-card:hover {
   transform: translateY(-2px);
-  border-color: var(--mc-green);
+  border-color: var(--emerald);
 }
 
 .recipe-output {
-  margin: 0 0 8px;
-  font-size: 0.68rem;
-  color: #ffffff;
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text-warm);
 }
 
 .recipe-meta {
-  font-size: 0.58rem;
-  line-height: 1.65;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.55;
   color: var(--text-muted);
 }
 
-.search-bar-row {
+/* Search Terminal */
+.terminal-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  padding: 16px;
   margin-bottom: 20px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--emerald);
 }
 
-.search-input,
-.filter-select {
-  padding: 10px 14px;
-  background: var(--bg-panel);
-  border: 2px solid var(--border-stone);
-  color: #ffffff;
-  font-size: 0.66rem;
+.terminal-prompt {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 260px;
+  background: var(--bg-void);
+  border: 1px solid var(--border-tech);
+  padding: 0 12px;
+}
+
+.terminal-prefix {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--emerald);
+  margin-right: 10px;
 }
 
 .search-input {
-  flex: 1;
-  min-width: 240px;
+  width: 100%;
+  padding: 10px 0;
+  background: transparent;
+  border: 0;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.filter-select {
+  padding: 10px 14px;
+  background: var(--bg-void);
+  border: 1px solid var(--border-tech);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
 }
 
 /* ==========================================================================
-   Minecraft Crafting Grid Modal & Tooltip
+   Crafting Modal & Tooltip
    ========================================================================== */
 .recipe-modal-backdrop {
   position: fixed;
@@ -774,7 +1086,7 @@ textarea {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(4, 6, 10, 0.84);
+  background: rgba(8, 9, 13, 0.86);
 }
 
 .recipe-modal-backdrop[hidden] {
@@ -785,20 +1097,29 @@ textarea {
   position: relative;
   width: min(94vw, 540px);
   padding: 26px;
-  background: #171c23;
-  border: 2px solid #35414f;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--amber);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+
+.modal-heading {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--text-warm);
 }
 
 .recipe-modal-close {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 14px;
+  right: 14px;
   width: 32px;
   height: 32px;
-  background: #0f1318;
-  border: 1px solid #384452;
-  color: #ffffff;
+  background: var(--bg-void);
+  border: 1px solid var(--border-tech);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
   cursor: pointer;
 }
 
@@ -817,8 +1138,8 @@ textarea {
   grid-template-rows: repeat(3, 64px);
   gap: 4px;
   padding: 8px;
-  background: #0d1015;
-  border: 2px solid #2b3542;
+  background: var(--bg-void);
+  border: 1px solid var(--border-strong);
 }
 
 .mc-slot {
@@ -827,33 +1148,40 @@ textarea {
   align-items: center;
   justify-content: center;
   padding: 4px;
-  background: #1a2029;
-  border: 1px solid #2c3644;
+  background: var(--surface-low);
+  border-top: 2px solid #050608;
+  border-left: 2px solid #050608;
+  border-right: 2px solid var(--surface-high);
+  border-bottom: 2px solid var(--surface-high);
   text-align: center;
 }
 
 .mc-slot.is-filled {
-  background: #222a36;
-  border-color: rgba(110, 228, 88, 0.45);
+  background: var(--surface-med);
+  border-color: rgba(60, 227, 91, 0.55);
 }
 
 .mc-slot-label {
-  font-size: 0.56rem;
-  line-height: 1.3;
-  color: #eef2f7;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.25;
+  color: var(--text-primary);
 }
 
 .mc-slot-qty {
   position: absolute;
-  right: 3px;
+  right: 4px;
   bottom: 2px;
-  font-size: 0.5rem;
-  color: var(--mc-green);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.68rem;
+  color: var(--amber);
 }
 
 .crafting-arrow {
-  font-size: 1.2rem;
-  color: var(--mc-green);
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  color: var(--emerald);
 }
 
 .crafting-output-slot {
@@ -867,12 +1195,13 @@ textarea {
   pointer-events: none;
   max-width: 260px;
   padding: 10px 12px;
-  background: rgba(16, 10, 24, 0.96);
-  border: 2px solid #5a2da8;
-  box-shadow: 0 0 0 2px #09060e, 0 10px 24px rgba(0, 0, 0, 0.75);
-  color: #ffffff;
-  font-size: 0.56rem;
-  line-height: 1.65;
+  background: rgba(8, 9, 13, 0.96);
+  border: 1px solid var(--cyan);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
 }
 
 .mc-tooltip[hidden] {
@@ -882,12 +1211,12 @@ textarea {
 .mc-tooltip-title {
   display: block;
   margin-bottom: 4px;
-  color: #52e5ff;
-  font-size: 0.62rem;
+  color: var(--cyan);
+  font-weight: 700;
 }
 
 /* ==========================================================================
-   Responsive Breakpoints (Symmetrical at Every Width)
+   Responsive Desktop-First Adaptations
    ========================================================================== */
 @media (max-width: 1120px) {
   .families-grid {
@@ -900,22 +1229,46 @@ textarea {
 }
 
 @media (max-width: 960px) {
-  .category-grid,
-  .recipe-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ency-mobile-toggle {
+    display: inline-flex;
   }
 
+  .ency-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 12px 16px;
+    background: rgba(8, 9, 13, 0.98);
+    border-bottom: 1px solid var(--border-strong);
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ency-nav.is-open {
+    display: flex;
+  }
+
+  .archive-intro-hero {
+    grid-template-columns: 1fr;
+    min-height: 76vh;
+  }
+
+  .category-grid,
+  .recipe-grid,
+  .biome-atlas-grid,
   .detail-hero,
   .detail-sections-grid {
     grid-template-columns: 1fr;
   }
-
-  .viewer-canvas-wrap {
-    min-height: 300px;
-  }
 }
 
 @media (max-width: 760px) {
+  .archive-forest-bg {
+    background-position: 56% 30%;
+  }
+
   .families-grid,
   .variants-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -923,15 +1276,12 @@ textarea {
 
   .detail-header-card {
     grid-template-columns: 1fr;
-    text-align: left;
   }
 }
 
-@media (max-width: 560px) {
-  .category-grid,
+@media (max-width: 540px) {
   .families-grid,
   .variants-strip,
-  .recipe-grid,
   .info-grid {
     grid-template-columns: 1fr;
   }
