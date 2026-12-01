@@ -2,6 +2,9 @@ import { EncyclopediaAPI } from './api.js';
 import { BlockViewer3D } from './block-viewer-3d.js';
 import { RecipeModal } from './crafting-grid.js';
 import { SoundFX } from './sound.js';
+import { ArchiveFX } from './archive-fx.js';
+import { OreBurst } from '../ore-burst.js';
+import { MinecraftCursor } from '../cursor.js';
 
 function formatIdLabel(id) {
   return (id || '')
@@ -23,6 +26,12 @@ class EncyclopediaApp {
     this.mobileToggle = document.getElementById('nav-mobile-toggle');
     this.navListEl = document.getElementById('ency-nav-list');
     this.recipeModal = new RecipeModal();
+    this.oreBurst = new OreBurst();
+    this.cursor = new MinecraftCursor();
+    this.archiveFX = new ArchiveFX(
+      document.getElementById('archive-particles'),
+      document.getElementById('archive-forest-bg')
+    );
 
     this.activeView = 'index';
     this.activeCategoryId = null;
@@ -46,16 +55,18 @@ class EncyclopediaApp {
     });
 
     this.navViewBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
         this.sound.playClick();
+        this.oreBurst.trigger(btn, e);
         this.navListEl?.classList.remove('is-open');
         this.navigate(btn.dataset.navView);
       });
     });
 
     this.navCatBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
         this.sound.playClick();
+        this.oreBurst.trigger(btn, e);
         this.navListEl?.classList.remove('is-open');
         this.navigate('category', btn.dataset.navCat);
       });
@@ -144,6 +155,7 @@ class EncyclopediaApp {
     } else if (view === 'search') {
       await this._renderSearch();
     }
+    this.archiveFX?.observeReveals(this.outlet);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -216,8 +228,9 @@ class EncyclopediaApp {
 
     this.outlet.querySelectorAll('[data-open-cat]').forEach((card) => {
       card.addEventListener('mouseenter', () => this.sound.playHover());
-      card.addEventListener('click', () => {
+      card.addEventListener('click', (e) => {
         this.sound.playSelect();
+        this.oreBurst.trigger(card, e);
         const cid = card.dataset.openCat;
         document.getElementById('index-view')?.classList.add('is-zooming-out');
         setTimeout(() => this.navigate('category', cid), 120);
@@ -386,8 +399,9 @@ class EncyclopediaApp {
       });
       card.addEventListener('mouseleave', () => this._hideTooltip());
 
-      card.addEventListener('click', () => {
+      card.addEventListener('click', (e) => {
         this.sound.playSelect();
+        this.oreBurst.trigger(card, e);
         this._hideTooltip();
         document.getElementById('wood-view')?.classList.add('is-zooming-out');
         setTimeout(() => this.navigate('detail', fid), 120);
